@@ -129,6 +129,36 @@
     </div>
 
     <div id="tab-history" class="tab"><div class="card"><div class="st-tit" style="margin-bottom:4px;">История операций</div><div style="font-size:12px;color:var(--mut);">Все ваши покупки Stars и заявки на продажу TON</div></div><div id="h-list"></div></div>
+    <!-- Окно оплаты QR -->
+    <div id="pay-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:200; align-items:center; justify-content:center; padding:16px;">
+        <div class="card card-hi" style="width:100%; max-width:360px; text-align:center; position:relative;">
+            <div onclick="closePay()" style="position:absolute; right:14px; top:12px; font-size:20px; color:var(--mut); cursor:pointer;">✕</div>
+            <div style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:4px;">ОПЛАТА В СЕТИ TON</div>
+            <div id="pay-title" style="font-size:16px; font-weight:800; margin-bottom:12px;">50 Stars для @user</div>
+            
+            <div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:12px;">
+                <img id="pay-qr" src="" alt="QR" style="width:180px; height:180px; display:block;">
+            </div>
+
+            <div style="background:#0d0c09; border:1px solid var(--brd); border-radius:10px; padding:10px; margin-bottom:8px; text-align:left;">
+                <div style="font-size:10px; color:var(--mut);">СУММА К ПЕРЕВОДУ</div>
+                <div id="pay-ton-amt" style="font-size:16px; font-weight:800; color:var(--gold);">1.1429 TON</div>
+            </div>
+
+            <div style="background:#0d0c09; border:1px solid var(--brd); border-radius:10px; padding:10px; margin-bottom:8px; text-align:left;">
+                <div style="font-size:10px; color:var(--mut);">UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz (нажми, чтобы скопировать)</div>
+                <div id="pay-wallet" onclick="copyText(this.innerText)" style="font-size:11px; color:#fff; word-break:break-all; cursor:pointer; margin-top:2px;">UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz</div>
+            </div>
+
+            <div style="background:#0d0c09; border:1px solid var(--brd); border-radius:10px; padding:10px; margin-bottom:14px; text-align:left;">
+                <div style="font-size:10px; color:var(--mut);">КОММЕНТАРИЙ / MEMO (обязательно)</div>
+                <div id="pay-memo" onclick="copyText(this.innerText)" style="font-size:12px; font-weight:700; color:var(--gold); cursor:pointer; margin-top:2px;">Stars @user</div>
+            </div>
+
+            <a id="pay-deep-link" href="#" class="btn-gold" style="text-decoration:none; display:block; margin-bottom:8px;">💎 Оплатить в кошельке</a>
+            <button onclick="confirmPaid()" style="width:100%; background:#1c1913; border:1px solid var(--brd); color:#fff; padding:12px; border-radius:12px; font-weight:700; cursor:pointer;">✓ Я перевёл средства</button>
+        </div>
+    </div>
 
     <div class="b-nav">
         <div class="n-it active" onclick="goTab('home',this)"><div class="n-ic">🌑</div><div>Главная</div></div>
@@ -193,16 +223,42 @@
         function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
         function onCustom(v) { selSt = parseInt(v) || 0; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); updSum(); }
         function updSum() { const s = Math.max(0, selSt), u = (s / 50) * 0.80, t = u / tonUsd; document.getElementById('sum-st').innerText = s.toLocaleString('ru-RU'); document.getElementById('sum-usd').innerText = `$${u.toFixed(2)}`; document.getElementById('sum-ton').innerText = `≈ ${t.toFixed(4)} TON`; }
+                const MY_TON_WALLET = "UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz";
+
         function buyStars() {
             const u = document.getElementById('s-user').value.trim().replace('@', '');
             if (!u) return msg('Укажите username получателя!');
             if (selSt < 50) return msg('Минимум от 50 звёзд!');
             if (!document.getElementById('s-agree').checked) return msg('Примите пользовательское соглашение!');
-            const usd = ((selSt / 50) * 0.80).toFixed(2), ton = (usd / tonUsd).toFixed(4);
-            saveHist({ title: `${selSt} Telegram Stars`, sub: `Получатель: @${u}`, sum: `$${usd} (${ton} TON)` });
-            if (tg && tg.sendData) tg.sendData(JSON.stringify({ type: 'buy_stars', stars: selSt, u, usd, ton }));
-            msg(`⭐ Заказ на ${selSt} Stars для @${u} создан! К оплате: ${ton} TON`);
+
+            const usd = ((selSt / 50) * 0.80).toFixed(2);
+            const ton = (usd / tonUsd).toFixed(4);
+            const nanoTon = Math.round(parseFloat(ton) * 1000000000);
+            const memo = `${selSt} Stars for @${u}`;
+            const tonLink = `ton://transfer/${MY_TON_WALLET}?amount=${nanoTon}&text=${encodeURIComponent(memo)}`;
+
+            document.getElementById('pay-title').innerText = `${selSt} Stars для @${u}`;
+            document.getElementById('pay-ton-amt').innerText = `${ton} TON ($${usd})`;
+            document.getElementById('pay-wallet').innerText = MY_TON_WALLET;
+            document.getElementById('pay-memo').innerText = memo;
+            document.getElementById('pay-deep-link').href = tonLink;
+            document.getElementById('pay-qr').src = 'https://api.qrserver.com' + `/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tonLink)}`;
+
+            window.pendingOrder = { title: `${selSt} Telegram Stars`, sub: `Получатель: @${u}`, sum: `$${usd} (${ton} TON)`, u, stars: selSt, usd, ton };
+            document.getElementById('pay-modal').style.display = 'flex';
         }
+
+        function closePay() { document.getElementById('pay-modal').style.display = 'none'; }
+        function copyText(t) { navigator.clipboard?.writeText(t); msg('📋 Скопировано: ' + t); }
+        function confirmPaid() {
+            if (window.pendingOrder) {
+                saveHist(window.pendingOrder);
+                if (tg && tg.sendData) tg.sendData(JSON.stringify({ type: 'buy_stars', ...window.pendingOrder }));
+            }
+            closePay();
+            msg('✅ Оплата принята на проверку! Звёзды поступят в течение 5 минут.');
+        }
+
         function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
         function saveHist(i) { const l = getHist(); i.date = new Date().toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); l.unshift(i); localStorage.setItem('kp_hist', JSON.stringify(l)); document.getElementById('u-deals').innerText = l.length; }
         function renderHist() {
