@@ -196,21 +196,25 @@
         let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
         let mode = 'sell', cur = 'RUB', dealReg = 'RUB', dealAct = 'sell', selSt = 50;
 
-        async function loadRate() {
+               async function loadRate() {
             try {
-                const [tonRes, rubRes] = await Promise.all([
-                    fetch('https://binance.com' + '/api/v3/ticker/24hr?symbol=TONUSDT'),
-                    fetch('https://er-api.com' + '/v6/latest/USD')
-                ]);
+                // 1. Берём точную цену TON в USDT с биржи Bybit (работает без блокировок в РБ и РФ)
+                const tonRes = await fetch('https://api.bybit.com' + '/v5/market/tickers?category=spot&symbol=TONUSDT');
                 const tonData = await tonRes.json();
-                const rubData = await rubRes.json();
+                const ticker = tonData.result.list[0];
+                const usdPrice = parseFloat(ticker.lastPrice);
+                const chg = (parseFloat(ticker.price24hPcnt) * 100).toFixed(2);
 
-                const usdPrice = parseFloat(tonData.lastPrice);
-                const rubRate = parseFloat(rubData.rates.RUB);
-                const bynRate = parseFloat(rubData.rates.BYN) || 3.25;
-                const chg = parseFloat(tonData.priceChangePercent).toFixed(2);
+                // 2. Берём курсы RUB и BYN к доллару
+                let rubRate = 85.0, bynRate = 3.25;
+                try {
+                    const rubRes = await fetch('https://open.er-api.com' + '/v6/latest/USD');
+                    const rubData = await rubRes.json();
+                    if (rubData?.rates?.RUB) rubRate = parseFloat(rubData.rates.RUB);
+                    if (rubData?.rates?.BYN) bynRate = parseFloat(rubData.rates.BYN);
+                } catch (e) {}
 
-                if (usdPrice && rubRate) {
+                if (usdPrice) {
                     tonUsd = +usdPrice.toFixed(2);
                     tonRub = +(usdPrice * rubRate).toFixed(2);
                     tonByn = +(usdPrice * bynRate).toFixed(2);
@@ -225,6 +229,7 @@
             } catch (e) {}
         }
         loadRate(); setInterval(loadRate, 15000);
+
 
         function updRateUI() {
             const val = cur === 'RUB' ? tonRub : tonByn;
