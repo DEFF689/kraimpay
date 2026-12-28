@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KRAIMPAY</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root { --bg: #0a0907; --card: #14120e; --brd: #2a2419; --gold: #f5b324; --dim: rgba(245,179,36,0.14); --txt: #f5f3ef; --mut: #8c8578; --grn: #2ecc71; --red: #e74c3c; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at 50% -10%, #2b2110 0%, var(--bg) 55%); background-color: var(--bg); color: var(--txt); min-height: 100vh; padding: 16px 16px 88px; }
+        .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo { width: 32px; height: 32px; border-radius: 50%; background: #050505; box-shadow: 0 0 14px var(--gold), inset -4px -3px 8px rgba(245,179,36,0.8); border: 1px solid var(--gold); }
+        .b-title { font-size: 20px; font-weight: 800; letter-spacing: 1.5px; color: #fff; }
+        .b-title span { color: var(--gold); }
+        .badge { font-size: 11px; background: var(--dim); color: var(--gold); border: 1px solid rgba(245,179,36,0.3); padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+        .tab { display: none; }
+        .tab.active { display: block; }
+        .card { background: var(--card); border: 1px solid var(--brd); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+        .card-hi { background: linear-gradient(135deg, rgba(245,179,36,0.16) 0%, rgba(20,18,14,0.95) 100%); border: 1px solid rgba(245,179,36,0.45); }
+        .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .s-box { background: var(--card); border: 1px solid var(--brd); border-radius: 14px; padding: 14px; }
+        .s-box.full { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+        .s-lbl { font-size: 11px; color: var(--mut); text-transform: uppercase; margin-bottom: 6px; }
+        .s-val { font-size: 18px; font-weight: 800; color: #fff; }
+        .s-val.gold { color: var(--gold); }
+        .l-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .l-btn { background: #1c1913; border: 1px solid var(--brd); color: var(--txt); text-decoration: none; text-align: center; padding: 12px 6px; border-radius: 12px; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .r-ban { display: flex; justify-content: space-between; align-items: center; }
+        .r-big { font-size: 26px; font-weight: 800; color: var(--gold); }
+        .r-chg { font-size: 12px; padding: 4px 8px; border-radius: 8px; font-weight: 700; }
+        .up { background: rgba(46,204,113,0.15); color: var(--grn); }
+        .down { background: rgba(231,76,60,0.15); color: var(--red); }
+        .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #0e0d0a; padding: 5px; border-radius: 12px; border: 1px solid var(--brd); margin-bottom: 14px; }
+        .sub-tab { padding: 10px; text-align: center; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--mut); cursor: pointer; }
+        .sub-tab.active { background: var(--gold); color: #0a0907; }
+        .inp-g { margin-bottom: 12px; }
+        .inp-l { display: block; font-size: 12px; color: var(--mut); margin-bottom: 6px; }
+        .inp-w { position: relative; display: flex; align-items: center; }
+        .inp-p { position: absolute; left: 14px; color: var(--gold); font-weight: 700; font-size: 15px; }
+        input[type="text"], input[type="number"], input[type="tel"] { width: 100%; background: #0d0c09; border: 1px solid var(--brd); border-radius: 12px; padding: 13px 14px; color: #fff; font-size: 15px; outline: none; }
+        input.pref { padding-left: 34px; }
+        input:focus { border-color: var(--gold); }
+        .res-box { background: #0d0c09; border: 1px dashed var(--gold); border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .res-box span { font-size: 13px; color: var(--mut); }
+        .res-box strong { font-size: 18px; color: var(--gold); }
+        .chk-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 12px; color: var(--mut); cursor: pointer; }
+        .chk-row input { width: 18px; height: 18px; accent-color: var(--gold); }
+        .chk-row u { color: var(--gold); }
+        .btn-gold { width: 100%; background: linear-gradient(90deg, #e59e12, #f7be38); color: #0a0907; border: none; border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .st-bdg { background: var(--dim); color: var(--gold); border: 1px solid rgba(245,179,36,0.3); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-right: 8px; }
+        .st-tit { font-size: 14px; font-weight: 700; display: flex; align-items: center; margin-bottom: 12px; }
+        .st-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        .st-pkg { background: #0e0d0a; border: 1px solid var(--brd); border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; }
+        .st-pkg.sel { background: rgba(245,179,36,0.14); border-color: var(--gold); }
+        .st-pkg .ic { color: var(--gold); font-size: 15px; margin-bottom: 4px; }
+        .st-pkg .am { font-size: 16px; font-weight: 800; color: #fff; }
+        .st-pkg .us { font-size: 11px; color: var(--mut); margin-top: 2px; }
+        .st-pkg.sel .us { color: var(--gold); font-weight: 600; }
+        .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--brd); font-size: 13px; }
+        .sum-row:last-child { border-bottom: none; }
+        .h-item { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .b-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(14,13,10,0.96); border-top: 1px solid var(--brd); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 12px; z-index: 100; }
+        .n-it { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mut); font-size: 10px; font-weight: 600; cursor: pointer; }
+        .n-it.active { color: var(--gold); }
+        .n-ic { font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="hdr"><div class="brand"><div class="logo"></div><div class="b-title">KRAIM<span>PAY</span></div></div><div class="badge">● Тёмное затмение</div></div>
+
+    <div id="tab-home" class="tab active">
+        <div class="card card-hi"><div class="s-lbl">Личный кабинет</div><div style="display:flex;justify-content:space-between;align-items:center;"><div><div id="u-name" style="font-size:16px;font-weight:700;">Клиент KRAIMPAY</div><div style="font-size:12px;color:var(--mut);margin-top:4px;">Ваших сделок завершено: <strong id="u-deals" style="color:var(--gold);">0</strong></div></div><div style="font-size:28px;">🌑</div></div></div>
+        <div class="s-grid">
+            <div class="s-box full"><div><div class="s-lbl">Сделок завершено</div><div class="s-val">14 892</div></div><div style="font-size:24px;">🤝</div></div>
+            <div class="s-box"><div class="s-lbl">Оборот ₽</div><div class="s-val gold">48 920 400 ₽</div></div>
+            <div class="s-box"><div class="s-lbl">Оборот за 24 часа ₽</div><div class="s-val">1 435 800 ₽</div></div>
+        </div>
+        <div class="card"><div class="s-lbl" style="margin-bottom:10px;">Ресурсы KRAIMPAY</div><div class="l-grid"><a href="https://t.me" target="_blank" class="l-btn"><span>🎧</span>Поддержка</a><a href="https://t.me" target="_blank" class="l-btn"><span>⭐</span>Отзывы</a><a href="https://t.me" target="_blank" class="l-btn"><span>📢</span>Канал</a></div></div>
+    </div>
+
+    <div id="tab-rates" class="tab">
+        <div class="card card-hi"><div class="s-lbl">Актуальный курс графика TON</div><div class="r-ban"><div><div id="live-rate" class="r-big">485.50 ₽</div><div style="font-size:11px;color:var(--mut);margin-top:2px;">Обновляется каждые 4 сек</div></div><div id="r-bdg" class="r-chg up">+1.40% ▲</div></div></div>
+        <div class="card">
+            <div class="s-lbl" style="margin-bottom:10px;">Калькулятор</div>
+            <div class="sub-tabs"><div id="c-sell" class="sub-tab active" onclick="setMode('sell')">Продаю TON</div><div id="c-buy" class="sub-tab" onclick="setMode('buy')">Покупка TON</div></div>
+            <div id="c-hint" style="font-size:12px;color:var(--mut);margin-bottom:12px;">Продажа по цене графика TON: <strong style="color:#fff;">485.50 ₽</strong></div>
+            <div class="inp-g"><label id="c-lbl" class="inp-l">Сколько TON вы хотите продать?</label><input type="number" id="c-inp" placeholder="Например: 10" oninput="recalc()"></div>
+            <div class="res-box"><span id="c-rlbl">Вы получите денег:</span><strong id="c-rval">0.00 ₽</strong></div>
+        </div>
+    </div>
+    <div id="tab-deal" class="tab">
+        <div class="card">
+            <div class="st-tit"><span class="st-bdg">TON</span>Оформление сделки на продажу</div>
+            <div class="inp-g"><label class="inp-l">Сколько TON хотите продать? (Курс: <span id="d-rate" style="color:var(--gold);">485.50</span> ₽)</label><input type="number" id="d-ton" placeholder="Например: 15" oninput="recalcDeal()"></div>
+            <div class="res-box" style="margin-bottom:14px;"><span>Вы получите в российских рублях:</span><strong id="d-rub">0.00 ₽</strong></div>
+            <div class="inp-g"><label class="inp-l">ФИО</label><input type="text" id="d-fio" placeholder="Иванов Иван Иванович"></div>
+            <div class="inp-g"><label class="inp-l">Телефон (СБП банк)</label><input type="tel" id="d-phone" placeholder="+7 (999) 123-45-67 — Т-Банк / Сбер"></div>
+            <div class="inp-g"><label class="inp-l">Номер карты</label><input type="text" id="d-card" placeholder="2200 7000 0000 0000"></div>
+            <label class="chk-row"><input type="checkbox" id="d-agree"><span>Я принимаю <u>пользовательское соглашение</u></span></label>
+            <button class="btn-gold" onclick="submitDeal()">Подать заявку</button>
+        </div>
+    </div>
+
+    <div id="tab-stars" class="tab">
+        <div class="card card-hi" style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px;">✦ Покупай с выгодой</div><div style="font-size:20px;font-weight:800;">50 звёзд <span style="color:var(--gold);">→ $0.80</span></div></div><div style="text-align:right;font-size:11px;color:var(--mut);">Цена в долларах<br><span style="color:var(--gold);">Оплата в TON</span></div></div>
+        <div class="card"><div class="st-tit"><span class="st-bdg">01</span>Кому подарим звёзды?</div><div class="inp-g" style="margin-bottom:0;"><label class="inp-l">Username получателя</label><div class="inp-w"><span class="inp-p">@</span><input type="text" id="s-user" class="pref" placeholder="username"></div></div></div>
+        <div class="card">
+            <div class="st-tit"><span class="st-bdg">02</span>Выбери свой пакет</div>
+            <div class="st-grid">
+                <div class="st-pkg sel" onclick="selPkg(50,this)"><div class="ic">☆</div><div class="am">50</div><div class="us">$0.80</div></div>
+                <div class="st-pkg" onclick="selPkg(100,this)"><div class="ic">☆</div><div class="am">100</div><div class="us">$1.60</div></div>
+                <div class="st-pkg" onclick="selPkg(250,this)"><div class="ic">☆</div><div class="am">250</div><div class="us">$4.00</div></div>
+                <div class="st-pkg" onclick="selPkg(500,this)"><div class="ic">☆</div><div class="am">500</div><div class="us">$8.00</div></div>
+                <div class="st-pkg" onclick="selPkg(1000,this)"><div class="ic">☆</div><div class="am">1 000</div><div class="us">$16.00</div></div>
+                <div class="st-pkg" onclick="selPkg(2500,this)"><div class="ic">☆</div><div class="am">2 500</div><div class="us">$40.00</div></div>
+            </div>
+            <div class="inp-g" style="margin-bottom:0;"><label class="inp-l">Своё количество (от 50 звёзд)</label><input type="number" id="c-stars" value="50" min="50" oninput="onCustom(this.value)"></div>
+        </div>
+        <div class="card card-hi">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:11px;color:var(--mut);font-weight:700;">ТВОЙ ЗВЁЗДНЫЙ ПАКЕТ</span><span style="color:var(--gold);font-size:18px;">☆</span></div>
+            <div style="margin-bottom:12px;"><div id="sum-st" style="font-size:32px;font-weight:800;line-height:1;">50</div><div style="font-size:12px;color:var(--mut);">Telegram Stars</div></div>
+            <div class="sum-row"><span style="color:var(--mut);">Стоимость</span><strong id="sum-usd">$0.80</strong></div>
+            <div class="sum-row"><span style="color:var(--mut);">К оплате в TON</span><strong id="sum-ton" style="color:var(--gold);font-size:16px;">≈ 0.1481 TON</strong></div>
+            <label class="chk-row"><input type="checkbox" id="s-agree"><span>Я принимаю <u>пользовательское соглашение</u></span></label>
+            <button class="btn-gold" onclick="buyStars()">☆ Перейти к оплате</button>
+        </div>
+    </div>
+
+    <div id="tab-history" class="tab"><div class="card"><div class="st-tit" style="margin-bottom:4px;">История операций</div><div style="font-size:12px;color:var(--mut);">Все ваши покупки Stars и заявки на продажу TON</div></div><div id="h-list"></div></div>
+
+    <div class="b-nav">
+        <div class="n-it active" onclick="goTab('home',this)"><div class="n-ic">🌑</div><div>Главная</div></div>
+        <div class="n-it" onclick="goTab('rates',this)"><div class="n-ic">📈</div><div>Курсы</div></div>
+        <div class="n-it" onclick="goTab('deal',this)"><div class="n-ic">🤝</div><div>Сделка</div></div>
+        <div class="n-it" onclick="goTab('stars',this)"><div class="n-ic">⭐</div><div>Stars</div></div>
+        <div class="n-it" onclick="goTab('history',this)"><div class="n-ic">📜</div><div>История</div></div>
+    </div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { document.getElementById('u-name').innerText = `${u.first_name} ${u.last_name||''}`.trim(); if (u.username) document.getElementById('s-user').value = u.username; } }
+        let tonRub = 485.50, tonUsd = 5.40, mode = 'sell', selSt = 50;
+        setInterval(() => {
+            const d = (Math.random() - 0.48) * 3.2;
+            tonRub = Math.max(410, +(tonRub + d).toFixed(2)); tonUsd = +(tonRub / 90).toFixed(2);
+            document.getElementById('live-rate').innerText = `${tonRub.toFixed(2)} ₽`;
+            document.getElementById('d-rate').innerText = tonRub.toFixed(2);
+            const b = document.getElementById('r-bdg');
+            b.className = d >= 0 ? 'r-chg up' : 'r-chg down';
+            b.innerText = `${d >= 0 ? '+' : '-'}${(Math.abs(d)/tonRub*100).toFixed(2)}% ${d >= 0 ? '▲' : '▼'}`;
+            recalc(); recalcDeal(); updSum();
+        }, 4000);
+        function goTab(id, el) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active'); if(id==='history') renderHist(); }
+        function setMode(m) { mode = m; document.getElementById('c-sell').classList.toggle('active', m==='sell'); document.getElementById('c-buy').classList.toggle('active', m==='buy'); recalc(); }
+        function recalc() {
+            const a = parseFloat(document.getElementById('c-inp').value) || 0, r = mode === 'sell' ? tonRub : Math.max(1, tonRub - 30);
+            document.getElementById('c-hint').innerHTML = mode === 'sell' ? `Продажа по цене графика TON: <strong style="color:#fff;">${r.toFixed(2)} ₽</strong>` : `Покупка дешевле на 30 ₽ от курса TON: <strong style="color:var(--gold);">${r.toFixed(2)} ₽</strong>`;
+            document.getElementById('c-lbl').innerText = mode === 'sell' ? 'Сколько TON вы хотите продать?' : 'Сколько TON вы хотите купить?';
+            document.getElementById('c-rlbl').innerText = mode === 'sell' ? 'Вы получите денег:' : 'К оплате:';
+            document.getElementById('c-rval').innerText = `${(a * r).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ₽`;
+        }
+        function recalcDeal() { const a = parseFloat(document.getElementById('d-ton').value) || 0; document.getElementById('d-rub').innerText = `${(a * tonRub).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ₽`; }
+        function submitDeal() {
+            const ton = parseFloat(document.getElementById('d-ton').value), fio = document.getElementById('d-fio').value.trim(), ph = document.getElementById('d-phone').value.trim(), cd = document.getElementById('d-card').value.trim();
+            if (!ton || ton <= 0) return msg('Укажите количество TON!');
+            if (!fio || !ph || !cd) return msg('Заполните ФИО, телефон (СБП) и карту!');
+            if (!document.getElementById('d-agree').checked) return msg('Примите пользовательское соглашение!');
+            const rub = (ton * tonRub).toFixed(2);
+            saveHist({ title: `Продажа ${ton} TON`, sub: `СБП: ${ph} | Карта: *${cd.slice(-4)}`, sum: `+${rub} ₽` });
+            if (tg && tg.sendData) tg.sendData(JSON.stringify({ type: 'sell_ton', ton, rub, fio, ph, cd }));
+            msg(`✅ Заявка на продажу ${ton} TON (${rub} ₽) подана!`);
+            document.getElementById('d-ton').value = ''; recalcDeal();
+        }
+        function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
+        function onCustom(v) { selSt = parseInt(v) || 0; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); updSum(); }
+        function updSum() { const s = Math.max(0, selSt), u = (s / 50) * 0.80, t = u / tonUsd; document.getElementById('sum-st').innerText = s.toLocaleString('ru-RU'); document.getElementById('sum-usd').innerText = `$${u.toFixed(2)}`; document.getElementById('sum-ton').innerText = `≈ ${t.toFixed(4)} TON`; }
+        function buyStars() {
+            const u = document.getElementById('s-user').value.trim().replace('@', '');
+            if (!u) return msg('Укажите username получателя!');
+            if (selSt < 50) return msg('Минимум от 50 звёзд!');
+            if (!document.getElementById('s-agree').checked) return msg('Примите пользовательское соглашение!');
+            const usd = ((selSt / 50) * 0.80).toFixed(2), ton = (usd / tonUsd).toFixed(4);
+            saveHist({ title: `${selSt} Telegram Stars`, sub: `Получатель: @${u}`, sum: `$${usd} (${ton} TON)` });
+            if (tg && tg.sendData) tg.sendData(JSON.stringify({ type: 'buy_stars', stars: selSt, u, usd, ton }));
+            msg(`⭐ Заказ на ${selSt} Stars для @${u} создан! К оплате: ${ton} TON`);
+        }
+        function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
+        function saveHist(i) { const l = getHist(); i.date = new Date().toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); l.unshift(i); localStorage.setItem('kp_hist', JSON.stringify(l)); document.getElementById('u-deals').innerText = l.length; }
+        function renderHist() {
+            const l = getHist(), c = document.getElementById('h-list');
+            c.innerHTML = l.length ? l.map(i=>`<div class="h-item"><div><div style="font-size:14px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div><div style="font-size:11px;color:var(--mut);">${i.date}</div></div><div style="text-align:right;"><div style="font-weight:800;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--grn);">✓ В обработке</div></div></div>`).join('') : '<div class="card" style="text-align:center;color:var(--mut);font-size:13px;">История пока пуста.</div>';
+        }
+        function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
+        document.getElementById('u-deals').innerText = getHist().length; updSum();
+    </script>
+</body>
+</html>
+        
+
+
+
