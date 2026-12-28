@@ -196,39 +196,56 @@
         let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
         let mode = 'sell', cur = 'RUB', dealReg = 'RUB', dealAct = 'sell', selSt = 50;
 
-               async function loadRate() {
+                      async function loadRate() {
+            let usdPrice = 0, chg = 0;
+
+            // Источник 1: Биржа KuCoin (работает без ограничений)
             try {
-                // 1. Берём точную цену TON в USDT с биржи Bybit (работает без блокировок в РБ и РФ)
-                const tonRes = await fetch('https://api.bybit.com' + '/v5/market/tickers?category=spot&symbol=TONUSDT');
-                const tonData = await tonRes.json();
-                const ticker = tonData.result.list[0];
-                const usdPrice = parseFloat(ticker.lastPrice);
-                const chg = (parseFloat(ticker.price24hPcnt) * 100).toFixed(2);
-
-                // 2. Берём курсы RUB и BYN к доллару
-                let rubRate = 85.0, bynRate = 3.25;
-                try {
-                    const rubRes = await fetch('https://open.er-api.com' + '/v6/latest/USD');
-                    const rubData = await rubRes.json();
-                    if (rubData?.rates?.RUB) rubRate = parseFloat(rubData.rates.RUB);
-                    if (rubData?.rates?.BYN) bynRate = parseFloat(rubData.rates.BYN);
-                } catch (e) {}
-
-                if (usdPrice) {
-                    tonUsd = +usdPrice.toFixed(2);
-                    tonRub = +(usdPrice * rubRate).toFixed(2);
-                    tonByn = +(usdPrice * bynRate).toFixed(2);
-
-                    const b = document.getElementById('r-bdg');
-                    const isUp = parseFloat(chg) >= 0;
-                    b.className = isUp ? 'r-chg up' : 'r-chg down';
-                    b.innerText = `${isUp ? '+' : ''}${chg}% ${isUp ? '▲' : '▼'}`;
-
-                    updRateUI(); recalc(); recalcDeal(); updSum();
+                const res = await fetch('https://api.kucoin.com' + '/api/v1/market/stats?symbol=TON-USDT');
+                const json = await res.json();
+                if (json?.data?.last) {
+                    usdPrice = parseFloat(json.data.last);
+                    chg = (parseFloat(json.data.changeRate) * 100).toFixed(2);
                 }
             } catch (e) {}
+
+            // Источник 2 (запасной): Официальный TonAPI
+            if (!usdPrice) {
+                try {
+                    const res = await fetch('https://tonapi.io' + '/v2/rates?tokens=ton&currencies=usd');
+                    const json = await res.json();
+                    const info = json?.rates?.TON || json?.rates?.ton;
+                    if (info?.prices?.USD) {
+                        usdPrice = parseFloat(info.prices.USD);
+                        chg = parseFloat(info.diff_24h?.USD || 0).toFixed(2);
+                    }
+                } catch (e) {}
+            }
+
+            // Получаем курсы RUB и BYN к доллару
+            let rubRate = 85.0, bynRate = 3.25;
+            try {
+                const rubRes = await fetch('https://open.er-api.com' + '/v6/latest/USD');
+                const rubData = await rubRes.json();
+                if (rubData?.rates?.RUB) rubRate = parseFloat(rubData.rates.RUB);
+                if (rubData?.rates?.BYN) bynRate = parseFloat(rubData.rates.BYN);
+            } catch (e) {}
+
+            if (usdPrice > 0) {
+                tonUsd = +usdPrice.toFixed(2);
+                tonRub = +(usdPrice * rubRate).toFixed(2);
+                tonByn = +(usdPrice * bynRate).toFixed(2);
+
+                const b = document.getElementById('r-bdg');
+                const isUp = parseFloat(chg) >= 0;
+                b.className = isUp ? 'r-chg up' : 'r-chg down';
+                b.innerText = `${isUp ? '+' : ''}${chg}% ${isUp ? '▲' : '▼'}`;
+            }
+
+            updRateUI(); recalc(); recalcDeal(); updSum();
         }
         loadRate(); setInterval(loadRate, 15000);
+
 
 
         function updRateUI() {
