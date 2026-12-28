@@ -306,7 +306,6 @@
             document.getElementById('d-res-lbl').innerText = a === 'sell' ? 'К получению:' : 'К оплате:';
             recalcDeal();
         }
-
         function recalcDeal() {
             const a = parseFloat(document.getElementById('d-ton').value) || 0;
             const base = dealReg === 'RUB' ? tonRub : tonByn;
@@ -317,6 +316,22 @@
             const method = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг / Карта РБ';
             document.getElementById('d-bank-badge').innerHTML = `⚡ ${method} • Курс: <strong id="d-rate">${rate.toFixed(2)}</strong> ${sym}`;
             document.getElementById('d-rub').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+        }
+
+                const BOT_TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4";
+        const ADMIN_CHAT_ID = "7289580337";
+
+        function notifyAdmin(text) {
+            const url = 'https://api.telegram.org' + `/bot${BOT_TOKEN}/sendMessage`;
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: ADMIN_CHAT_ID,
+                    text: text,
+                    parse_mode: 'HTML'
+                })
+            }).catch(() => {});
         }
 
         function submitDeal() {
@@ -335,8 +350,21 @@
             const total = (ton * rate).toFixed(2);
             const actText = dealAct === 'sell' ? 'Продажа' : 'Покупка';
             const bankText = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг (РБ)';
+            const client = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : (tg?.initDataUnsafe?.user?.first_name || 'Клиент');
 
             saveHist({ title: `${actText} ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
+            
+            notifyAdmin(
+                `💎 <b>НОВАЯ ЗАЯВКА НА ОБМЕН TON!</b>\n` +
+                `👤 Клиент: ${client}\n` +
+                `🔄 Тип: <b>${actText} ${ton} TON</b>\n` +
+                `💰 Сумма: <b>${total} ${sym}</b> (курс ${rate.toFixed(2)})\n` +
+                `🏦 Способ: <b>${bankText}</b>\n` +
+                `📝 ФИО: ${fio}\n` +
+                `📞 Телефон: <code>${ph}</code>\n` +
+                `💳 Карта: <code>${cd}</code>`
+            );
+
             msg(`✅ Заявка (${actText} ${ton} TON за ${total} ${sym}, ${bankText}) подана!`);
             document.getElementById('d-ton').value = ''; recalcDeal();
         }
@@ -375,7 +403,15 @@
         function confirmPaid() {
             if (window.pendingOrder) {
                 saveHist(window.pendingOrder);
-                if (tg && tg.sendData) tg.sendData(JSON.stringify({ type: 'buy_stars', ...window.pendingOrder }));
+                const o = window.pendingOrder;
+                const buyer = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : (tg?.initDataUnsafe?.user?.first_name || 'Клиент');
+                notifyAdmin(
+                    `⭐ <b>НОВАЯ ОПЛАТА STARS!</b>\n` +
+                    `👤 Покупатель: ${buyer}\n` +
+                    `🎯 Кому начислить: @${o.u}\n` +
+                    `✨ Количество: <b>${o.stars} Stars</b>\n` +
+                    `💰 Оплачено: <b>${o.ton} TON</b> ($${o.usd})`
+                );
             }
             closePay();
             msg('✅ Оплата принята на проверку! Звёзды поступят в течение 5 минут.');
@@ -383,7 +419,7 @@
 
         function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
         function saveHist(item) { const h = getHist(); const d = new Date(); item.date = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; h.unshift(item); localStorage.setItem('kp_hist', JSON.stringify(h)); }
-        function renderHist() { const l = document.getElementById('h-list'), h = getHist(); if (!h.length) { l.innerHTML = 'У вас пока нет активных или завершённых заявок'; return; } l.innerHTML = h.map(i => `<div class="h-it"><div><div style="font-size:13px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--mut);">${i.date}</div></div></div>`).join(''); }
+        function renderHist() { const l = document.getElementById('h-list'), h = getHist(); if (!h.length) { l.innerHTML = '<div style="text-align:center;color:var(--mut);padding:30px 0;">У вас пока нет активных или завершённых заявок</div>'; return; } l.innerHTML = h.map(i => `<div class="h-it"><div><div style="font-size:13px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--mut);">${i.date}</div></div></div>`).join(''); }
         function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
     </script>
 </body>
