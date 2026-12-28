@@ -142,24 +142,32 @@
         const tg = window.Telegram?.WebApp;
         if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { document.getElementById('u-name').innerText = `${u.first_name} ${u.last_name||''}`.trim(); if (u.username) document.getElementById('s-user').value = u.username; } }
         let tonRub = 485.50, tonUsd = 5.40, mode = 'sell', selSt = 50;
-               async function loadRate() {
+                       async function loadRate() {
             try {
-                const url = 'https:api.//coingecko.com' + '/api/v3/simple/price?ids=the-open-network&vs_currencies=rub,usd&include_24hr_change=true';
-                const res = await fetch(url);
-                const d = await res.json(), info = d['the-open-network'];
-                if (info && info.rub && info.usd) {
-                    tonRub = +info.rub.toFixed(2); tonUsd = +info.usd.toFixed(2);
-                    const chg = +(info.rub_24h_change || 0).toFixed(2);
+                // 1. Берём точную цену TON в долларах с TonAPI
+                const tonRes = await fetch('https://tonapi.io' + '/v2/rates?tokens=ton&currencies=usd,rub');
+                const tonData = await tonRes.json();
+                const prices = tonData.rates.TON.prices;
+                const diff = tonData.rates.TON.diff_24h.RUB;
+
+                if (prices && prices.RUB && prices.USD) {
+                    tonRub = +prices.RUB.toFixed(2);
+                    tonUsd = +prices.USD.toFixed(2);
+
                     document.getElementById('live-rate').innerText = `${tonRub.toFixed(2)} ₽`;
                     document.getElementById('d-rate').innerText = tonRub.toFixed(2);
+
                     const b = document.getElementById('r-bdg');
-                    b.className = chg >= 0 ? 'r-chg up' : 'r-chg down';
-                    b.innerText = `${chg >= 0 ? '+' : ''}${chg}% ${chg >= 0 ? '▲' : '▼'}`;
+                    const isUp = !diff.startsWith('-');
+                    b.className = isUp ? 'r-chg up' : 'r-chg down';
+                    b.innerText = `${diff} ${isUp ? '▲' : '▼'}`;
+
                     recalc(); recalcDeal(); updSum();
                 }
             } catch (e) {}
         }
         loadRate(); setInterval(loadRate, 15000);
+
 
         function goTab(id, el) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active'); if(id==='history') renderHist(); }
         function setMode(m) { mode = m; document.getElementById('c-sell').classList.toggle('active', m==='sell'); document.getElementById('c-buy').classList.toggle('active', m==='buy'); recalc(); }
