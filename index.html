@@ -85,28 +85,45 @@
     </div>
 
 
-    <div id="tab-rates" class="tab">
-        <div class="card card-hi"><div class="s-lbl">Актуальный курс графика TON</div><div class="r-ban"><div><div id="live-rate" class="r-big">485.50 ₽</div><div style="font-size:11px;color:var(--mut);margin-top:2px;">Обновляется каждые 4 сек</div></div><div id="r-bdg" class="r-chg up">+1.40% ▲</div></div></div>
+        <div id="tab-rates" class="tab">
+        <div class="sub-tabs">
+            <div id="cur-rub" class="sub-tab active" onclick="setCur('RUB')">🇷🇺 Российский рубль (RUB)</div>
+            <div id="cur-byn" class="sub-tab" onclick="setCur('BYN')">🇧🇾 Белорусский рубль (BYN)</div>
+        </div>
+        <div class="card card-hi"><div class="s-lbl" id="r-title">Биржевой курс графика TON (RUB)</div><div class="r-ban"><div><div id="live-rate" class="r-big">Загрузка...</div><div style="font-size:11px;color:var(--mut);margin-top:2px;">Живой курс криптобиржи</div></div><div id="r-bdg" class="r-chg up">LIVE ●</div></div></div>
         <div class="card">
             <div class="s-lbl" style="margin-bottom:10px;">Калькулятор</div>
             <div class="sub-tabs"><div id="c-sell" class="sub-tab active" onclick="setMode('sell')">Продаю TON</div><div id="c-buy" class="sub-tab" onclick="setMode('buy')">Покупка TON</div></div>
-            <div id="c-hint" style="font-size:12px;color:var(--mut);margin-bottom:12px;">Продажа по цене графика TON: <strong style="color:#fff;">485.50 ₽</strong></div>
+            <div id="c-hint" style="font-size:12px;color:var(--mut);margin-bottom:12px;">Продажа по цене графика TON</div>
             <div class="inp-g"><label id="c-lbl" class="inp-l">Сколько TON вы хотите продать?</label><input type="number" id="c-inp" placeholder="Например: 10" oninput="recalc()"></div>
             <div class="res-box"><span id="c-rlbl">Вы получите денег:</span><strong id="c-rval">0.00 ₽</strong></div>
         </div>
     </div>
-    <div id="tab-deal" class="tab">
+
+        <div id="tab-deal" class="tab">
         <div class="card">
-            <div class="st-tit"><span class="st-bdg">TON</span>Оформление сделки на продажу</div>
-            <div class="inp-g"><label class="inp-l">Сколько TON хотите продать? (Курс: <span id="d-rate" style="color:var(--gold);">485.50</span> ₽)</label><input type="number" id="d-ton" placeholder="Например: 15" oninput="recalcDeal()"></div>
-            <div class="res-box" style="margin-bottom:14px;"><span>Вы получите в российских рублях:</span><strong id="d-rub">0.00 ₽</strong></div>
-            <div class="inp-g"><label class="inp-l">ФИО</label><input type="text" id="d-fio" placeholder="Иванов Иван Иванович"></div>
-            <div class="inp-g"><label class="inp-l">Телефон (СБП банк)</label><input type="tel" id="d-phone" placeholder="+7 (999) 123-45-67 — Т-Банк / Сбер"></div>
-            <div class="inp-g"><label class="inp-l">Номер карты</label><input type="text" id="d-card" placeholder="2200 7000 0000 0000"></div>
-            <label class="chk-row"><input type="checkbox" id="d-agree"><span>Я принимаю <u>пользовательское соглашение</u></span></label>
+            <div class="s-lbl" style="margin-bottom:10px;">Оформление заявки (Покупка / Продажа TON)</div>
+            <div class="sub-tabs">
+                <div id="d-reg-ru" class="sub-tab active" onclick="setDealReg('RUB')">🇷🇺 РФ (СБП)</div>
+                <div id="d-reg-by" class="sub-tab" onclick="setDealReg('BYN')">🇧🇾 РБ (М-банкинг)</div>
+            </div>
+            <div class="sub-tabs">
+                <div id="d-act-sell" class="sub-tab active" onclick="setDealAct('sell')">Продать TON</div>
+                <div id="d-act-buy" class="sub-tab" onclick="setDealAct('buy')">Купить TON</div>
+            </div>
+            <div id="d-bank-badge" style="background:var(--dim); border:1px solid rgba(245,179,36,0.3); border-radius:10px; padding:8px 12px; font-size:12px; color:var(--gold); margin-bottom:12px;">
+                ⚡ Перевод по СБП (РФ) • Курс: <strong id="d-rate">0.00</strong> ₽
+            </div>
+            <div class="inp-g"><label class="inp-l" id="d-ton-lbl">Количество TON для продажи</label><input type="number" id="d-ton" placeholder="Введите количество TON" oninput="recalcDeal()"></div>
+            <div class="inp-g"><label class="inp-l">ФИО получателя / отправителя</label><input type="text" id="d-fio" placeholder="Иванов Иван Иванович"></div>
+            <div class="inp-g"><label class="inp-l" id="d-ph-lbl">Номер телефона (СБП)</label><input type="tel" id="d-phone" placeholder="+7 (999) 000-00-00"></div>
+            <div class="inp-g"><label class="inp-l" id="d-cd-lbl">Номер карты (РФ)</label><input type="text" id="d-card" placeholder="2200 0000 0000 0000"></div>
+            <div class="res-box" style="margin-bottom:12px;"><span id="d-res-lbl">К получению:</span><strong id="d-rub">0.00 ₽</strong></div>
+            <label class="chk-row"><input type="checkbox" id="d-agree"><span>Я согласен с <u>пользовательским соглашением</u></span></label>
             <button class="btn-gold" onclick="submitDeal()">Подать заявку</button>
         </div>
     </div>
+
 
     <div id="tab-stars" class="tab">
         <div class="card card-hi" style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:4px;">✦ Покупай с выгодой</div><div style="font-size:20px;font-weight:800;">50 звёзд <span style="color:var(--gold);">→ $0.80</span></div></div><div style="text-align:right;font-size:11px;color:var(--mut);">Цена в долларах<br><span style="color:var(--gold);">Оплата в TON</span></div></div>
@@ -176,21 +193,132 @@
     <script>
         const tg = window.Telegram?.WebApp;
         if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { document.getElementById('u-name').innerText = `${u.first_name} ${u.last_name||''}`.trim(); if (u.username) document.getElementById('s-user').value = u.username; } }
-        let tonRub = 485.50, tonUsd = 5.40, mode = 'sell', selSt = 50;
-                       async function loadRate() {
+                let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
+        let mode = 'sell', cur = 'RUB', dealReg = 'RUB', dealAct = 'sell', selSt = 50;
+
+        async function loadRate() {
             try {
-                // 1. Берём точную цену TON в долларах с TonAPI
-                const tonRes = await fetch('https://tonapi.io' + '/v2/rates?tokens=ton&currencies=usd,rub');
+                const [tonRes, rubRes] = await Promise.all([
+                    fetch('https://api.binance.com' + '/api/v3/ticker/24hr?symbol=TONUSDT'),
+                    fetch('https://open.er-api.com' + '/v6/latest/USD')
+                ]);
                 const tonData = await tonRes.json();
-                const prices = tonData.rates.TON.prices;
-                const diff = tonData.rates.TON.diff_24h.RUB;
+                const rubData = await rubRes.json();
 
-                if (prices && prices.RUB && prices.USD) {
-                    tonRub = +prices.RUB.toFixed(2);
-                    tonUsd = +prices.USD.toFixed(2);
+                const usdPrice = parseFloat(tonData.lastPrice);
+                const rubRate = parseFloat(rubData.rates.RUB);
+                const bynRate = parseFloat(rubData.rates.BYN) || 3.25;
+                const chg = parseFloat(tonData.priceChangePercent).toFixed(2);
 
-                    document.getElementById('live-rate').innerText = `${tonRub.toFixed(2)} ₽`;
-                    document.getElementById('d-rate').innerText = tonRub.toFixed(2);
+                if (usdPrice && rubRate) {
+                    tonUsd = +usdPrice.toFixed(2);
+                    tonRub = +(usdPrice * rubRate).toFixed(2);
+                    tonByn = +(usdPrice * bynRate).toFixed(2);
+
+                    const b = document.getElementById('r-bdg');
+                    const isUp = parseFloat(chg) >= 0;
+                    b.className = isUp ? 'r-chg up' : 'r-chg down';
+                    b.innerText = `${isUp ? '+' : ''}${chg}% ${isUp ? '▲' : '▼'}`;
+
+                    updRateUI(); recalc(); recalcDeal(); updSum();
+                }
+            } catch (e) {}
+        }
+        loadRate(); setInterval(loadRate, 15000);
+
+        function updRateUI() {
+            const val = cur === 'RUB' ? tonRub : tonByn;
+            const sym = cur === 'RUB' ? '₽' : 'BYN';
+            document.getElementById('r-title').innerText = `Биржевой курс графика TON (${cur})`;
+            document.getElementById('live-rate').innerText = `${val.toFixed(2)} ${sym}`;
+        }
+
+        function setCur(c) {
+            cur = c;
+            document.getElementById('cur-rub').classList.toggle('active', c === 'RUB');
+            document.getElementById('cur-byn').classList.toggle('active', c === 'BYN');
+            updRateUI(); recalc();
+        }
+
+        function goTab(id, el) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active'); if(id==='history') renderHist(); }
+        function setMode(m) { mode = m; document.getElementById('c-sell').classList.toggle('active', m==='sell'); document.getElementById('c-buy').classList.toggle('active', m==='buy'); recalc(); }
+
+        function recalc() {
+            const a = parseFloat(document.getElementById('c-inp').value) || 0;
+            const base = cur === 'RUB' ? tonRub : tonByn;
+            const disc = cur === 'RUB' ? 30 : 1.00;
+            const sym = cur === 'RUB' ? '₽' : 'BYN';
+            const r = mode === 'sell' ? base : Math.max(0.1, base - disc);
+
+            document.getElementById('c-hint').innerHTML = mode === 'sell'
+                ? `Продажа по цене графика TON: <strong style="color:#fff;">${r.toFixed(2)} ${sym}</strong>`
+                : `Покупка дешевле на ${disc} ${sym} от курса TON: <strong style="color:var(--gold);">${r.toFixed(2)} ${sym}</strong>`;
+            document.getElementById('c-lbl').innerText = mode === 'sell' ? 'Сколько TON вы хотите продать?' : 'Сколько TON вы хотите купить?';
+            document.getElementById('c-rlbl').innerText = mode === 'sell' ? 'Вы получите денег:' : 'К оплате:';
+            document.getElementById('c-rval').innerText = `${(a * r).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+        }
+
+        function setDealReg(r) {
+            dealReg = r;
+            document.getElementById('d-reg-ru').classList.toggle('active', r === 'RUB');
+            document.getElementById('d-reg-by').classList.toggle('active', r === 'BYN');
+            if (r === 'BYN') {
+                document.getElementById('d-ph-lbl').innerText = 'Номер телефона (М-банкинг / РБ)';
+                document.getElementById('d-phone').placeholder = '+375 (29) 000-00-00';
+                document.getElementById('d-cd-lbl').innerText = 'Номер белорусской карты (Беларусбанк, Альфа, Приор и др.)';
+                document.getElementById('d-card').placeholder = '4255 0000 0000 0000';
+            } else {
+                document.getElementById('d-ph-lbl').innerText = 'Номер телефона (СБП)';
+                document.getElementById('d-phone').placeholder = '+7 (999) 000-00-00';
+                document.getElementById('d-cd-lbl').innerText = 'Номер карты (РФ)';
+                document.getElementById('d-card').placeholder = '2200 0000 0000 0000';
+            }
+            recalcDeal();
+        }
+
+        function setDealAct(a) {
+            dealAct = a;
+            document.getElementById('d-act-sell').classList.toggle('active', a === 'sell');
+            document.getElementById('d-act-buy').classList.toggle('active', a === 'buy');
+            document.getElementById('d-ton-lbl').innerText = a === 'sell' ? 'Количество TON для продажи' : 'Количество TON для покупки';
+            document.getElementById('d-res-lbl').innerText = a === 'sell' ? 'К получению:' : 'К оплате:';
+            recalcDeal();
+        }
+
+        function recalcDeal() {
+            const a = parseFloat(document.getElementById('d-ton').value) || 0;
+            const base = dealReg === 'RUB' ? tonRub : tonByn;
+            const disc = dealReg === 'RUB' ? 30 : 1.00;
+            const sym = dealReg === 'RUB' ? '₽' : 'BYN';
+            const rate = dealAct === 'sell' ? base : Math.max(0.1, base - disc);
+
+            const method = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг / Карта РБ';
+            document.getElementById('d-bank-badge').innerHTML = `⚡ ${method} • Курс: <strong id="d-rate">${rate.toFixed(2)}</strong> ${sym}`;
+            document.getElementById('d-rub').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+        }
+
+        function submitDeal() {
+            const ton = parseFloat(document.getElementById('d-ton').value);
+            const fio = document.getElementById('d-fio').value.trim();
+            const ph = document.getElementById('d-phone').value.trim();
+            const cd = document.getElementById('d-card').value.trim();
+            if (!ton || ton <= 0) return msg('Укажите количество TON!');
+            if (!fio || !ph || !cd) return msg('Заполните ФИО, телефон и карту!');
+            if (!document.getElementById('d-agree').checked) return msg('Примите пользовательское соглашение!');
+
+            const base = dealReg === 'RUB' ? tonRub : tonByn;
+            const disc = dealReg === 'RUB' ? 30 : 1.00;
+            const sym = dealReg === 'RUB' ? '₽' : 'BYN';
+            const rate = dealAct === 'sell' ? base : Math.max(0.1, base - disc);
+            const total = (ton * rate).toFixed(2);
+            const actText = dealAct === 'sell' ? 'Продажа' : 'Покупка';
+            const bankText = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг (РБ)';
+
+            saveHist({ title: `${actText} ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
+            msg(`✅ Заявка (${actText} ${ton} TON за ${total} ${sym}, ${bankText}) подана!`);
+            document.getElementById('d-ton').value = ''; recalcDeal();
+        }
+
 
                     const b = document.getElementById('r-bdg');
                     const isUp = !diff.startsWith('-');
