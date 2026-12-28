@@ -190,17 +190,17 @@
         <div class="n-it" onclick="goTab('history',this)"><div class="n-ic">📜</div><div>История</div></div>
     </div>
 
-    <script>
+       <script>
         const tg = window.Telegram?.WebApp;
-        if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { document.getElementById('u-name').innerText = `${u.first_name} ${u.last_name||''}`.trim(); if (u.username) document.getElementById('s-user').value = u.username; } }
-                let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
+        if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { document.getElementById('u-name').innerText = `${u.first_name} ${u.last_name||''}`.trim(); if (u.username) document.getElementById('s-user').value = '@'+u.username; } }
+        let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
         let mode = 'sell', cur = 'RUB', dealReg = 'RUB', dealAct = 'sell', selSt = 50;
 
         async function loadRate() {
             try {
                 const [tonRes, rubRes] = await Promise.all([
-                    fetch('https://api.binance.com' + '/api/v3/ticker/24hr?symbol=TONUSDT'),
-                    fetch('https://open.er-api.com' + '/v6/latest/USD')
+                    fetch('https://binance.com' + '/api/v3/ticker/24hr?symbol=TONUSDT'),
+                    fetch('https://er-api.com' + '/v6/latest/USD')
                 ]);
                 const tonData = await tonRes.json();
                 const rubData = await rubRes.json();
@@ -319,44 +319,11 @@
             document.getElementById('d-ton').value = ''; recalcDeal();
         }
 
-
-                    const b = document.getElementById('r-bdg');
-                    const isUp = !diff.startsWith('-');
-                    b.className = isUp ? 'r-chg up' : 'r-chg down';
-                    b.innerText = `${diff} ${isUp ? '▲' : '▼'}`;
-
-                    recalc(); recalcDeal(); updSum();
-                }
-            } catch (e) {}
-        }
-        loadRate(); setInterval(loadRate, 15000);
-
-
-        function goTab(id, el) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active'); if(id==='history') renderHist(); }
-        function setMode(m) { mode = m; document.getElementById('c-sell').classList.toggle('active', m==='sell'); document.getElementById('c-buy').classList.toggle('active', m==='buy'); recalc(); }
-        function recalc() {
-            const a = parseFloat(document.getElementById('c-inp').value) || 0, r = mode === 'sell' ? tonRub : Math.max(1, tonRub - 30);
-            document.getElementById('c-hint').innerHTML = mode === 'sell' ? `Продажа по цене графика TON: <strong style="color:#fff;">${r.toFixed(2)} ₽</strong>` : `Покупка дешевле на 30 ₽ от курса TON: <strong style="color:var(--gold);">${r.toFixed(2)} ₽</strong>`;
-            document.getElementById('c-lbl').innerText = mode === 'sell' ? 'Сколько TON вы хотите продать?' : 'Сколько TON вы хотите купить?';
-            document.getElementById('c-rlbl').innerText = mode === 'sell' ? 'Вы получите денег:' : 'К оплате:';
-            document.getElementById('c-rval').innerText = `${(a * r).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ₽`;
-        }
-        function recalcDeal() { const a = parseFloat(document.getElementById('d-ton').value) || 0; document.getElementById('d-rub').innerText = `${(a * tonRub).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ₽`; }
-        function submitDeal() {
-            const ton = parseFloat(document.getElementById('d-ton').value), fio = document.getElementById('d-fio').value.trim(), ph = document.getElementById('d-phone').value.trim(), cd = document.getElementById('d-card').value.trim();
-            if (!ton || ton <= 0) return msg('Укажите количество TON!');
-            if (!fio || !ph || !cd) return msg('Заполните ФИО, телефон (СБП) и карту!');
-            if (!document.getElementById('d-agree').checked) return msg('Примите пользовательское соглашение!');
-            const rub = (ton * tonRub).toFixed(2);
-            saveHist({ title: `Продажа ${ton} TON`, sub: `СБП: ${ph} | Карта: *${cd.slice(-4)}`, sum: `+${rub} ₽` });
-            if (tg && tg.sendData) tg.sendData(JSON.stringify({ type: 'sell_ton', ton, rub, fio, ph, cd }));
-            msg(`✅ Заявка на продажу ${ton} TON (${rub} ₽) подана!`);
-            document.getElementById('d-ton').value = ''; recalcDeal();
-        }
         function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
         function onCustom(v) { selSt = parseInt(v) || 0; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); updSum(); }
         function updSum() { const s = Math.max(0, selSt), u = (s / 50) * 0.80, t = u / tonUsd; document.getElementById('sum-st').innerText = s.toLocaleString('ru-RU'); document.getElementById('sum-usd').innerText = `$${u.toFixed(2)}`; document.getElementById('sum-ton').innerText = `≈ ${t.toFixed(4)} TON`; }
-                const MY_TON_WALLET = "UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz";
+
+        const MY_TON_WALLET = "UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz";
 
         function buyStars() {
             const u = document.getElementById('s-user').value.trim().replace('@', '');
@@ -393,17 +360,9 @@
         }
 
         function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
-        function saveHist(i) { const l = getHist(); i.date = new Date().toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); l.unshift(i); localStorage.setItem('kp_hist', JSON.stringify(l)); document.getElementById('u-deals').innerText = l.length; }
-        function renderHist() {
-            const l = getHist(), c = document.getElementById('h-list');
-            c.innerHTML = l.length ? l.map(i=>`<div class="h-item"><div><div style="font-size:14px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div><div style="font-size:11px;color:var(--mut);">${i.date}</div></div><div style="text-align:right;"><div style="font-weight:800;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--grn);">✓ В обработке</div></div></div>`).join('') : '<div class="card" style="text-align:center;color:var(--mut);font-size:13px;">История пока пуста.</div>';
-        }
+        function saveHist(item) { const h = getHist(); const d = new Date(); item.date = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; h.unshift(item); localStorage.setItem('kp_hist', JSON.stringify(h)); }
+        function renderHist() { const l = document.getElementById('h-list'), h = getHist(); if (!h.length) { l.innerHTML = 'У вас пока нет активных или завершённых заявок'; return; } l.innerHTML = h.map(i => `<div class="h-it"><div><div style="font-size:13px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--mut);">${i.date}</div></div></div>`).join(''); }
         function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
-        document.getElementById('u-deals').innerText = getHist().length; updSum();
     </script>
 </body>
 </html>
-        
-
-
-
