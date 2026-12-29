@@ -296,7 +296,7 @@
             }
         }
 
-        function setDealReg(r) {
+
                     function showWalletHelp() {
             msg('💡 Как скопировать адрес TON-кошелька:\n\n1. Откройте @wallet в Telegram или приложение Tonkeeper.\n2. Нажмите «Пополнить» (или «Получить» / Receive).\n3. Выберите сеть TON (The Open Network).\n4. Нажмите «Копировать адрес» (начинается на UQ... или EQ...) и вставьте сюда.');
         }
@@ -464,6 +464,40 @@
 
                 document.getElementById('pay-title').innerText = `Покупка ${ton} TON`;
                 document.getElementById('pay-ton-amt').innerText = `${total} ${sym} (за ${ton} TON)`;
+                if (document.getElementById('pay-wallet-lbl')) document.getElementById('pay-wallet-lbl').innerText = 'КАРТА ДЛЯ ПЕРЕВОДА (нажмите, чтобы скопировать)';
+                document.getElementById('pay-wallet').innerText = MY_BANK_CARD;
+                if (document.getElementById('pay-memo-lbl')) document.getElementById('pay-memo-lbl').innerText = 'ВАШ КОШЕЛЁК ПОЛУЧЕНИЯ';
+                document.getElementById('pay-memo').innerText = f2;
+                if (document.getElementById('pay-qr-wrap')) document.getElementById('pay-qr-wrap').style.display = 'none';
+                document.getElementById('pay-deep-link').style.display = 'none';
+                if (document.getElementById('pay-receipt-note')) document.getElementById('pay-receipt-note').style.display = 'block';
+
+                window.pendingOrder = {
+                    dealType: 'buy',
+                    title: `Покупка ${ton} TON (#${orderId})`,
+                    sub: `Кошелёк: ${f2.slice(0, 6)}...${f2.slice(-4)}`,
+                    sum: `${total} ${sym}`,
+                    ton, total, sym, rate: rate.toFixed(2), bankText,
+                    username: f1, userWallet: f2, comment: commentText, orderId
+                };
+                document.getElementById('pay-modal').style.display = 'flex';
+
+                if (userId) {
+                    sendTgMsg(
+                        userId,
+                        `💎 <b>KRAIMPAY · Покупка TON</b>\n` +
+                        `Заявка <b>#${orderId}</b>\n\n` +
+                        `<blockquote>Покупка: <b>${ton} TON</b>\n` +
+                        `К оплате: <b>${total} ${sym}</b></blockquote>\n\n` +
+                        `💳 <b>Карта для перевода (нажмите, чтобы скопировать)</b>\n` +
+                        `<code>${MY_BANK_CARD_RAW}</code>\n\n` +
+                        `👛 <b>Ваш кошелёк зачисления</b>\n` +
+                        `<code>${f2}</code>\n\n` +
+                        `📸 <b>Важно перед переводом:</b> <i>после оплаты обязательно отправьте чек в поддержку (@skesww) и ожидайте зачисления около 10 минут.</i>`
+                    );
+                }
+            }
+        }
 
 
         function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
@@ -577,11 +611,6 @@
             }
             closePay();
             msg('✅ Перевод принят на проверку! Не забудьте отправить чек в поддержку @skesww.');
-        }
-
-            }
-            closePay();
-            msg('✅ Перевод принят на проверку! Детали продублированы в чат с ботом.');
         }
 
         function goTab(p, el) {
