@@ -414,14 +414,15 @@
             msg('✅ Оплата принята на проверку! Детали продублированы в чат с ботом.');
         }
 
-        function nav(p, el) {
+                function goTab(p, el) {
             document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-            document.querySelectorAll('.nav-it').forEach(x => x.classList.remove('act', 'active'));
+            document.querySelectorAll('.n-it').forEach(x => x.classList.remove('active'));
             const target = document.getElementById('p-' + p);
             if (target) target.classList.add('active');
-            if (el) el.classList.add('act', 'active');
-            if (p === 'hist') renderHist();
+            if (el) el.classList.add('active');
+            if (p === 'history') renderHist();
         }
+
 
         function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
         function saveHist(item) { const h = getHist(); const d = new Date(); item.date = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; h.unshift(item); localStorage.setItem('kp_hist', JSON.stringify(h)); }
