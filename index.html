@@ -376,3 +376,57 @@
                     `💎 <b>Кошелёк для оплаты</b>\n` +
                     `<code>${MY_TON_WALLET}</code>\n\n` +
                     `📄 <b>MEMO — обязательно в комментарий</b>\n` +
+                    `⏰ <b>На перевод · 20 минут</b>\n` +
+                    `<i>Перевод проверяется автоматически. После подтверждения начнётся доставка Stars.</i>`
+                );
+            }
+        }
+
+        function closePay() { document.getElementById('pay-modal').style.display = 'none'; }
+        function copyText(t) { navigator.clipboard?.writeText(t); msg('📋 Скопировано: ' + t); }
+        function confirmPaid() {
+            if (window.pendingOrder) {
+                saveHist(window.pendingOrder);
+                const o = window.pendingOrder;
+                const userObj = tg?.initDataUnsafe?.user;
+                const buyer = userObj?.username ? `@${userObj.username}` : (userObj?.first_name || 'Клиент');
+                const clientId = userObj?.id || 0;
+
+                const adminKb = clientId ? {
+                    inline_keyboard: [[
+                        { text: "✅ Подтвердить", callback_data: `approve_${clientId}_${o.orderId}_${o.stars}` },
+                        { text: "❌ Отклонить (Не оплачено)", callback_data: `reject_${clientId}_${o.orderId}` }
+                    ]]
+                } : null;
+
+                sendTgMsg(
+                    ADMIN_CHAT_ID,
+                    `⭐ <b>НОВАЯ ОПЛАТА STARS (#${o.orderId})!</b>\n` +
+                    `👤 Покупатель: ${buyer} (ID: <code>${clientId}</code>)\n` +
+                    `🎯 Кому начислить: @${o.u}\n` +
+                    `✨ Количество: <b>${o.stars} Stars</b>\n` +
+                    `💰 К оплате: <b>${o.ton} TON</b> ($${o.usd})\n` +
+                    `📄 MEMO: <code>${o.memo}</code>`,
+                    adminKb
+                );
+            }
+            closePay();
+            msg('✅ Оплата принята на проверку! Детали продублированы в чат с ботом.');
+        }
+
+        function nav(p, el) {
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.nav-it').forEach(x => x.classList.remove('act', 'active'));
+            const target = document.getElementById('p-' + p);
+            if (target) target.classList.add('active');
+            if (el) el.classList.add('act', 'active');
+            if (p === 'hist') renderHist();
+        }
+
+        function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
+        function saveHist(item) { const h = getHist(); const d = new Date(); item.date = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; h.unshift(item); localStorage.setItem('kp_hist', JSON.stringify(h)); }
+        function renderHist() { const l = document.getElementById('h-list'), h = getHist(); if (!h.length) { l.innerHTML = '<div style="text-align:center;color:var(--mut);padding:30px 0;">У вас пока нет активных или завершённых заявок</div>'; return; } l.innerHTML = h.map(i => `<div class="h-it"><div><div style="font-size:13px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--mut);">${i.date}</div></div></div>`).join(''); }
+        function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
+    </script>
+</body>
+</html>
