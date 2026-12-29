@@ -206,18 +206,21 @@
         window.buyRub = +(2.20 * rubPerByn).toFixed(2);
 
 
-        async function loadRate() {
+                async function loadRate() {
             try {
-                const res = await fetch('https://open.er-api.com' + '/v6/latest/BYN');
+                const [resByn, resTon] = await Promise.all([
+                    fetch('https://open.er-api.com' + '/v6/latest/BYN'),
+                    fetch('https://api.coingecko.com' + '/api/v3/simple/price?ids=the-open-network&vs_currencies=usd')
+                ]);
+                const dataByn = await resByn.json();
+                const dataTon = await resTon.json();
 
-                const data = await res.json();
-                if (data?.rates?.RUB) rubPerByn = parseFloat(data.rates.RUB);
-                if (data?.rates?.USD) tonUsd = +(2.40 * parseFloat(data.rates.USD)).toFixed(2);
+                if (dataByn?.rates?.RUB) rubPerByn = parseFloat(dataByn.rates.RUB);
+                if (dataTon?.['the-open-network']?.usd) {
+                    tonUsd = parseFloat(dataTon['the-open-network'].usd);
+                }
             } catch (e) {}
 
-            // Продажа клиенту: 2.60 BYN, Закупка у клиента: 2.20 BYN + перевод в RUB
-            window.sellByn = 2.60;
-            window.buyByn = 2.20;
             window.sellRub = +(2.60 * rubPerByn).toFixed(2);
             window.buyRub = +(2.20 * rubPerByn).toFixed(2);
 
