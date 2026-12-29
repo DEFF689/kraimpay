@@ -350,7 +350,7 @@
             new Image().src = url;
         }
 
-        function submitDeal() {
+               function submitDeal() {
             const ton = parseFloat(document.getElementById('d-ton').value);
             const fio = document.getElementById('d-fio').value.trim();
             const ph = document.getElementById('d-phone').value.trim();
@@ -364,29 +364,69 @@
                 ? (dealReg === 'RUB' ? window.buyRub : window.buyByn)
                 : (dealReg === 'RUB' ? window.sellRub : window.sellByn);
             const total = (ton * rate).toFixed(2);
-            const actText = dealAct === 'sell' ? 'Закупка у клиента (клиент продаёт)' : 'Продажа клиенту (клиент покупает)';
+            const actText = dealAct === 'sell' ? 'Закупка у клиента (клиент продаёт TON)' : 'Продажа клиенту (клиент покупает TON)';
             const bankText = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг (РБ)';
             const userObj = tg?.initDataUnsafe?.user;
             const client = userObj?.username ? `@${userObj.username}` : (userObj?.first_name || 'Клиент');
+            const userId = userObj?.id;
 
-            saveHist({ title: `${dealAct === 'sell' ? 'Продажа' : 'Покупка'} ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
-            
-            sendTgMsg(
-                ADMIN_CHAT_ID,
-                `💎 <b>НОВАЯ ЗАЯВКА НА ОБМЕН TON!</b>\n` +
-                `👤 Клиент: ${client}\n` +
-                `🔄 Тип: <b>${actText}</b>\n` +
-                `📦 Объём: <b>${ton} TON</b>\n` +
-                `💰 Сумма: <b>${total} ${sym}</b> (курс ${rate.toFixed(2)})\n` +
-                `🏦 Способ: <b>${bankText}</b>\n` +
-                `📝 ФИО: ${fio}\n` +
-                `📞 Телефон: <code>${ph}</code>\n` +
-                `💳 Карта: <code>${cd}</code>`
-            );
+            if (dealAct === 'sell') {
+                const orderId = Math.floor(100 + Math.random() * 900);
+                const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                const memo = `DEAL-${randomCode}`;
+                const nanoTon = Math.round(ton * 1000000000);
+                const tonLink = `ton://transfer/${MY_TON_WALLET}?amount=${nanoTon}&text=${encodeURIComponent(memo)}`;
 
-            msg(`✅ Заявка (${ton} TON за ${total} ${sym}, ${bankText}) подана!`);
-            document.getElementById('d-ton').value = ''; recalcDeal();
+                document.getElementById('pay-title').innerText = `Продажа ${ton} TON → ${total} ${sym}`;
+                document.getElementById('pay-ton-amt').innerText = `${ton} TON (выплата: ${total} ${sym})`;
+                document.getElementById('pay-wallet').innerText = MY_TON_WALLET;
+                document.getElementById('pay-memo').innerText = memo;
+                document.getElementById('pay-deep-link').href = tonLink;
+                document.getElementById('pay-qr').src = 'https://api.qrserver.com' + `/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tonLink)}`;
+
+                window.pendingOrder = {
+                    isDeal: true,
+                    title: `Продажа ${ton} TON (#${orderId})`,
+                    sub: `${bankText}: ${ph} | MEMO: ${memo}`,
+                    sum: `${total} ${sym}`,
+                    ton, total, sym, rate: rate.toFixed(2), bankText, fio, ph, cd, orderId, memo
+                };
+                document.getElementById('pay-modal').style.display = 'flex';
+
+                if (userId) {
+                    sendTgMsg(
+                        userId,
+                        `💎 <b>KRAIMPAY · Продажа TON</b>\n` +
+                        `Заявка <b>#${orderId}</b>\n\n` +
+                        `<blockquote>Отправка: <b>${ton} TON</b>\n` +
+                        `К получению: <b>${total} ${sym}</b> (${bankText})</blockquote>\n\n` +
+                        `💎 <b>Кошелёк для перевода TON</b>\n` +
+                        `<code>${MY_TON_WALLET}</code>\n\n` +
+                        `📄 <b>MEMO — обязательно в комментарий</b>\n` +
+                        `<code>${memo}</code>\n\n` +
+                        `⏰ <b>На перевод · 20 минут</b>\n` +
+                        `<i>После поступления TON мы мгновенно переведём ${total} ${sym} на ваши реквизиты.</i>`
+                    );
+                }
+            } else {
+                saveHist({ title: `Покупка ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
+                sendTgMsg(
+                    ADMIN_CHAT_ID,
+                    `💎 <b>НОВАЯ ЗАЯВКА НА ПОКУПКУ TON!</b>\n` +
+                    `👤 Клиент: ${client}\n` +
+                    `🔄 Тип: <b>${actText}</b>\n` +
+                    `📦 Объём: <b>${ton} TON</b>\n` +
+                    `💰 Сумма: <b>${total} ${sym}</b> (курс ${rate.toFixed(2)})\n` +
+                    `🏦 Способ: <b>${bankText}</b>\n` +
+                    `📝 ФИО: ${fio}\n` +
+                    `📞 Телефон: <code>${ph}</code>\n` +
+                    `💳 Карта: <code>${cd}</code>`
+                );
+                msg(`✅ Заявка на покупку ${ton} TON (${total} ${sym}, ${bankText}) подана!`);
+                document.getElementById('d-ton').value = ''; recalcDeal();
+            }
         }
+
 
         function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
         function onCustom(v) { selSt = parseInt(v) || 0; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); updSum(); }
@@ -443,7 +483,7 @@
 
         function closePay() { document.getElementById('pay-modal').style.display = 'none'; }
         function copyText(t) { navigator.clipboard?.writeText(t); msg('📋 Скопировано: ' + t); }
-        function confirmPaid() {
+                function confirmPaid() {
             if (window.pendingOrder) {
                 saveHist(window.pendingOrder);
                 const o = window.pendingOrder;
@@ -451,26 +491,42 @@
                 const buyer = userObj?.username ? `@${userObj.username}` : (userObj?.first_name || 'Клиент');
                 const clientId = userObj?.id || 0;
 
-                const adminKb = clientId ? {
-                    inline_keyboard: [[
-                        { text: "✅ Подтвердить", callback_data: `approve_${clientId}_${o.orderId}_${o.stars}` },
-                        { text: "❌ Отклонить (Не оплачено)", callback_data: `reject_${clientId}_${o.orderId}` }
-                    ]]
-                } : null;
+                if (o.isDeal) {
+                    sendTgMsg(
+                        ADMIN_CHAT_ID,
+                        `💎 <b>КЛИЕНТ ОТПРАВИЛ TON НА ПРОДАЖУ (#${o.orderId})!</b>\n` +
+                        `👤 Клиент: ${buyer} (ID: <code>${clientId}</code>)\n` +
+                        `📥 Отправлено нам: <b>${o.ton} TON</b>\n` +
+                        `📄 MEMO перевода: <code>${o.memo}</code>\n` +
+                        `💸 Выплатить клиенту: <b>${o.total} ${o.sym}</b> (курс ${o.rate})\n` +
+                        `🏦 Способ: <b>${o.bankText}</b>\n` +
+                        `📝 ФИО: ${o.fio}\n` +
+                        `📞 Телефон: <code>${o.ph}</code>\n` +
+                        `💳 Карта: <code>${o.cd}</code>`
+                    );
+                    document.getElementById('d-ton').value = ''; recalcDeal();
+                } else {
+                    const adminKb = clientId ? {
+                        inline_keyboard: [[
+                            { text: "✅ Подтвердить", callback_data: `approve_${clientId}_${o.orderId}_${o.stars}` },
+                            { text: "❌ Отклонить (Не оплачено)", callback_data: `reject_${clientId}_${o.orderId}` }
+                        ]]
+                    } : null;
 
-                sendTgMsg(
-                    ADMIN_CHAT_ID,
-                    `⭐ <b>НОВАЯ ОПЛАТА STARS (#${o.orderId})!</b>\n` +
-                    `👤 Покупатель: ${buyer} (ID: <code>${clientId}</code>)\n` +
-                    `🎯 Кому начислить: @${o.u}\n` +
-                    `✨ Количество: <b>${o.stars} Stars</b>\n` +
-                    `💰 К оплате: <b>${o.ton} TON</b> ($${o.usd})\n` +
-                    `📄 MEMO: <code>${o.memo}</code>`,
-                    adminKb
-                );
+                    sendTgMsg(
+                        ADMIN_CHAT_ID,
+                        `⭐ <b>НОВАЯ ОПЛАТА STARS (#${o.orderId})!</b>\n` +
+                        `👤 Покупатель: ${buyer} (ID: <code>${clientId}</code>)\n` +
+                        `🎯 Кому начислить: @${o.u}\n` +
+                        `✨ Количество: <b>${o.stars} Stars</b>\n` +
+                        `💰 К оплате: <b>${o.ton} TON</b> ($${o.usd})\n` +
+                        `📄 MEMO: <code>${o.memo}</code>`,
+                        adminKb
+                    );
+                }
             }
             closePay();
-            msg('✅ Оплата принята на проверку! Детали продублированы в чат с ботом.');
+            msg('✅ Перевод принят на проверку! Детали продублированы в чат с ботом.');
         }
 
         function goTab(p, el) {
