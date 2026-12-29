@@ -338,7 +338,13 @@
 
         function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
         function onCustom(v) { selSt = parseInt(v) || 0; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); updSum(); }
-        function updSum() { const s = Math.max(0, selSt), u = (s / 50) * 0.80, t = u / tonUsd; document.getElementById('sum-st').innerText = s.toLocaleString('ru-RU'); document.getElementById('sum-usd').innerText = `$${u.toFixed(2)}`; document.getElementById('sum-ton').innerText = `≈ ${t.toFixed(4)} TON`; }
+                function updSum() {
+            const s = Math.max(0, selSt), u = (s / 50) * 0.80, t = u / tonUsd;
+            document.getElementById('sum-st').innerText = s.toLocaleString('ru-RU');
+            document.getElementById('sum-usd').innerText = `$${u.toFixed(2)}`;
+            document.getElementById('sum-ton').innerText = `≈ ${t.toFixed(4)} TON`;
+        }
+
 
         const MY_TON_WALLET = "UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz";
 
