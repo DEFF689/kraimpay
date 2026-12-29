@@ -192,7 +192,8 @@
 
        <script>
         const tg = window.Telegram?.WebApp;
-        if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { document.getElementById('u-name').innerText = `${u.first_name} ${u.last_name||''}`.trim(); if (u.username) document.getElementById('s-user').value = '@'+u.username; } }
+        if (tg) { tg.expand(); const u = tg.initDataUnsafe?.user; if (u) { const elName = document.getElementById('u-name'); if (elName) elName.innerText = `${u.first_name} ${u.last_name || ''}`.trim(); } }
+
         let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
         let mode = 'sell', cur = 'RUB', dealReg = 'RUB', dealAct = 'sell', selSt = 50;
 
