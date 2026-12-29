@@ -196,142 +196,105 @@
         let tonRub = 485.50, tonByn = 17.50, tonUsd = 5.40;
         let mode = 'sell', cur = 'RUB', dealReg = 'RUB', dealAct = 'sell', selSt = 50;
 
-                      async function loadRate() {
-            let usdPrice = 0, chg = 0;
+                              let rubPerByn = 28.5;
 
-            // Источник 1: Биржа KuCoin (работает без ограничений)
+        async function loadRate() {
             try {
-                const res = await fetch('https://api.kucoin.com' + '/api/v1/market/stats?symbol=TON-USDT');
-                const json = await res.json();
-                if (json?.data?.last) {
-                    usdPrice = parseFloat(json.data.last);
-                    chg = (parseFloat(json.data.changeRate) * 100).toFixed(2);
-                }
+                const res = await fetch('https://open.er-api.com' + '/v6/latest/BYN');
+                const data = await res.json();
+                if (data?.rates?.RUB) rubPerByn = parseFloat(data.rates.RUB);
+                if (data?.rates?.USD) tonUsd = +(2.40 * parseFloat(data.rates.USD)).toFixed(2);
             } catch (e) {}
 
-            // Источник 2 (запасной): Официальный TonAPI
-            if (!usdPrice) {
-                try {
-                    const res = await fetch('https://tonapi.io' + '/v2/rates?tokens=ton&currencies=usd');
-                    const json = await res.json();
-                    const info = json?.rates?.TON || json?.rates?.ton;
-                    if (info?.prices?.USD) {
-                        usdPrice = parseFloat(info.prices.USD);
-                        chg = parseFloat(info.diff_24h?.USD || 0).toFixed(2);
-                    }
-                } catch (e) {}
-            }
+            // Продажа клиенту: 2.60 BYN, Закупка у клиента: 2.20 BYN + автоматический перевод в RUB
+            window.sellByn = 2.60;
+            window.buyByn = 2.20;
+            window.sellRub = +(2.60 * rubPerByn).toFixed(2);
+            window.buyRub = +(2.20 * rubPerByn).toFixed(2);
 
-            // Получаем курсы RUB и BYN к доллару
-            let rubRate = 85.0, bynRate = 3.25;
-            try {
-                const rubRes = await fetch('https://open.er-api.com' + '/v6/latest/USD');
-                const rubData = await rubRes.json();
-                if (rubData?.rates?.RUB) rubRate = parseFloat(rubData.rates.RUB);
-                if (rubData?.rates?.BYN) bynRate = parseFloat(rubData.rates.BYN);
-            } catch (e) {}
+            tonByn = window.sellByn;
+            tonRub = window.sellRub;
 
-            if (usdPrice > 0) {
-                tonUsd = +usdPrice.toFixed(2);
-                tonRub = +(usdPrice * rubRate).toFixed(2);
-                tonByn = +(usdPrice * bynRate).toFixed(2);
-
-                const b = document.getElementById('r-bdg');
-                const isUp = parseFloat(chg) >= 0;
-                b.className = isUp ? 'r-chg up' : 'r-chg down';
-                b.innerText = `${isUp ? '+' : ''}${chg}% ${isUp ? '▲' : '▼'}`;
+            const b = document.getElementById('r-bdg');
+            if (b) {
+                b.className = 'r-chg up';
+                b.innerText = 'Фикс. курс ▲';
             }
 
             updRateUI(); recalc(); recalcDeal(); updSum();
         }
-        loadRate(); setInterval(loadRate, 15000);
-
-
+        loadRate(); setInterval(loadRate, 60000);
 
         function updRateUI() {
-            const val = cur === 'RUB' ? tonRub : tonByn;
             const sym = cur === 'RUB' ? '₽' : 'BYN';
-            document.getElementById('r-title').innerText = `Биржевой курс графика TON (${cur})`;
-            document.getElementById('live-rate').innerText = `${val.toFixed(2)} ${sym}`;
+            const sRate = cur === 'RUB' ? window.sellRub : window.sellByn;
+            const bRate = cur === 'RUB' ? window.buyRub : window.buyByn;
+            if (document.getElementById('r-main')) document.getElementById('r-main').innerText = `${sRate.toFixed(2)} ${sym}`;
+            if (document.getElementById('r-sell')) document.getElementById('r-sell').innerText = `${sRate.toFixed(2)} ${sym}`;
+            if (document.getElementById('r-buy')) document.getElementById('r-buy').innerText = `${bRate.toFixed(2)} ${sym}`;
         }
 
-        function setCur(c) {
+        function setCur(c, el) {
             cur = c;
-            document.getElementById('cur-rub').classList.toggle('active', c === 'RUB');
-            document.getElementById('cur-byn').classList.toggle('active', c === 'BYN');
+            document.querySelectorAll('#p-rates .tab').forEach(t => t.classList.remove('act'));
+            if (el) el.classList.add('act');
             updRateUI(); recalc();
         }
 
-        function goTab(id, el) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.n-it').forEach(n=>n.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active'); if(id==='history') renderHist(); }
-        function setMode(m) { mode = m; document.getElementById('c-sell').classList.toggle('active', m==='sell'); document.getElementById('c-buy').classList.toggle('active', m==='buy'); recalc(); }
-
         function recalc() {
-            const a = parseFloat(document.getElementById('c-inp').value) || 0;
-            const base = cur === 'RUB' ? tonRub : tonByn;
-            const disc = cur === 'RUB' ? 30 : 1.00;
+            const a = parseFloat(document.getElementById('c-ton')?.value) || 0;
             const sym = cur === 'RUB' ? '₽' : 'BYN';
-            const r = mode === 'sell' ? base : Math.max(0.1, base - disc);
-
-            document.getElementById('c-hint').innerHTML = mode === 'sell'
-                ? `Продажа по цене графика TON: <strong style="color:#fff;">${r.toFixed(2)} ${sym}</strong>`
-                : `Покупка дешевле на ${disc} ${sym} от курса TON: <strong style="color:var(--gold);">${r.toFixed(2)} ${sym}</strong>`;
-            document.getElementById('c-lbl').innerText = mode === 'sell' ? 'Сколько TON вы хотите продать?' : 'Сколько TON вы хотите купить?';
-            document.getElementById('c-rlbl').innerText = mode === 'sell' ? 'Вы получите денег:' : 'К оплате:';
-            document.getElementById('c-rval').innerText = `${(a * r).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+            const rate = cur === 'RUB' ? window.sellRub : window.sellByn;
+            if (document.getElementById('c-res')) document.getElementById('c-res').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
         }
 
-        function setDealReg(r) {
+        function setDealReg(r, el) {
             dealReg = r;
-            document.getElementById('d-reg-ru').classList.toggle('active', r === 'RUB');
-            document.getElementById('d-reg-by').classList.toggle('active', r === 'BYN');
-            if (r === 'BYN') {
-                document.getElementById('d-ph-lbl').innerText = 'Номер телефона (М-банкинг / РБ)';
-                document.getElementById('d-phone').placeholder = '+375 (29) 000-00-00';
-                document.getElementById('d-cd-lbl').innerText = 'Номер белорусской карты (Беларусбанк, Альфа, Приор и др.)';
-                document.getElementById('d-card').placeholder = '4255 0000 0000 0000';
+            document.querySelectorAll('#deal-reg-tabs .tab').forEach(t => t.classList.remove('act'));
+            if (el) el.classList.add('act');
+            const ph = document.getElementById('d-phone');
+            const cd = document.getElementById('d-card');
+            if (r === 'RUB') {
+                if (ph) ph.placeholder = '+7 (999) 000-00-00 (СБП)';
+                if (cd) cd.placeholder = 'Номер карты РФ (2200...)';
             } else {
-                document.getElementById('d-ph-lbl').innerText = 'Номер телефона (СБП)';
-                document.getElementById('d-phone').placeholder = '+7 (999) 000-00-00';
-                document.getElementById('d-cd-lbl').innerText = 'Номер карты (РФ)';
-                document.getElementById('d-card').placeholder = '2200 0000 0000 0000';
+                if (ph) ph.placeholder = '+375 (29) 000-00-00 (М-банкинг)';
+                if (cd) cd.placeholder = 'Номер карты РБ (Белкарт / Visa / MC)';
             }
             recalcDeal();
         }
 
-        function setDealAct(a) {
-            dealAct = a;
-            document.getElementById('d-act-sell').classList.toggle('active', a === 'sell');
-            document.getElementById('d-act-buy').classList.toggle('active', a === 'buy');
-            document.getElementById('d-ton-lbl').innerText = a === 'sell' ? 'Количество TON для продажи' : 'Количество TON для покупки';
-            document.getElementById('d-res-lbl').innerText = a === 'sell' ? 'К получению:' : 'К оплате:';
+        function setDealAct(act, el) {
+            dealAct = act;
+            document.querySelectorAll('#deal-act-tabs .tab').forEach(t => t.classList.remove('act'));
+            if (el) el.classList.add('act');
             recalcDeal();
         }
+
         function recalcDeal() {
-            const a = parseFloat(document.getElementById('d-ton').value) || 0;
-            const base = dealReg === 'RUB' ? tonRub : tonByn;
-            const disc = dealReg === 'RUB' ? 30 : 1.00;
+            const a = parseFloat(document.getElementById('d-ton')?.value) || 0;
             const sym = dealReg === 'RUB' ? '₽' : 'BYN';
-            const rate = dealAct === 'sell' ? base : Math.max(0.1, base - disc);
+            // sell = клиент продаёт нам (закупка 2.20 BYN), buy = клиент покупает у нас (продажа 2.60 BYN)
+            const rate = dealAct === 'sell'
+                ? (dealReg === 'RUB' ? window.buyRub : window.buyByn)
+                : (dealReg === 'RUB' ? window.sellRub : window.sellByn);
 
             const method = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг / Карта РБ';
-            document.getElementById('d-bank-badge').innerHTML = `⚡ ${method} • Курс: <strong id="d-rate">${rate.toFixed(2)}</strong> ${sym}`;
-            document.getElementById('d-rub').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+            const badge = document.getElementById('d-bank-badge');
+            if (badge) badge.innerHTML = `⚡ ${method} • Курс: <strong id="d-rate">${rate.toFixed(2)}</strong> ${sym}`;
+            if (document.getElementById('d-rub')) document.getElementById('d-rub').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
         }
 
-                const BOT_TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4";
+        const BOT_TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4";
         const ADMIN_CHAT_ID = "7289580337";
 
-        function notifyAdmin(text) {
-            const url = 'https://api.telegram.org' + `/bot${BOT_TOKEN}/sendMessage`;
-            fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: ADMIN_CHAT_ID,
-                    text: text,
-                    parse_mode: 'HTML'
-                })
-            }).catch(() => {});
+        function sendTgMsg(chatId, text, replyMarkup = null) {
+            let url = 'https://api.telegram.org' + `/bot${BOT_TOKEN}/sendMessage?chat_id=${chatId}&parse_mode=HTML&text=${encodeURIComponent(text)}`;
+            if (replyMarkup) {
+                url += `&reply_markup=${encodeURIComponent(JSON.stringify(replyMarkup))}`;
+            }
+            fetch(url, { mode: 'no-cors' }).catch(() => {});
+            new Image().src = url;
         }
 
         function submitDeal() {
@@ -343,21 +306,24 @@
             if (!fio || !ph || !cd) return msg('Заполните ФИО, телефон и карту!');
             if (!document.getElementById('d-agree').checked) return msg('Примите пользовательское соглашение!');
 
-            const base = dealReg === 'RUB' ? tonRub : tonByn;
-            const disc = dealReg === 'RUB' ? 30 : 1.00;
             const sym = dealReg === 'RUB' ? '₽' : 'BYN';
-            const rate = dealAct === 'sell' ? base : Math.max(0.1, base - disc);
+            const rate = dealAct === 'sell'
+                ? (dealReg === 'RUB' ? window.buyRub : window.buyByn)
+                : (dealReg === 'RUB' ? window.sellRub : window.sellByn);
             const total = (ton * rate).toFixed(2);
-            const actText = dealAct === 'sell' ? 'Продажа' : 'Покупка';
+            const actText = dealAct === 'sell' ? 'Закупка у клиента (клиент продаёт)' : 'Продажа клиенту (клиент покупает)';
             const bankText = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг (РБ)';
-            const client = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : (tg?.initDataUnsafe?.user?.first_name || 'Клиент');
+            const userObj = tg?.initDataUnsafe?.user;
+            const client = userObj?.username ? `@${userObj.username}` : (userObj?.first_name || 'Клиент');
 
-            saveHist({ title: `${actText} ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
+            saveHist({ title: `${dealAct === 'sell' ? 'Продажа' : 'Покупка'} ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
             
-            notifyAdmin(
+            sendTgMsg(
+                ADMIN_CHAT_ID,
                 `💎 <b>НОВАЯ ЗАЯВКА НА ОБМЕН TON!</b>\n` +
                 `👤 Клиент: ${client}\n` +
-                `🔄 Тип: <b>${actText} ${ton} TON</b>\n` +
+                `🔄 Тип: <b>${actText}</b>\n` +
+                `📦 Объём: <b>${ton} TON</b>\n` +
                 `💰 Сумма: <b>${total} ${sym}</b> (курс ${rate.toFixed(2)})\n` +
                 `🏦 Способ: <b>${bankText}</b>\n` +
                 `📝 ФИО: ${fio}\n` +
@@ -365,7 +331,7 @@
                 `💳 Карта: <code>${cd}</code>`
             );
 
-            msg(`✅ Заявка (${actText} ${ton} TON за ${total} ${sym}, ${bankText}) подана!`);
+            msg(`✅ Заявка (${ton} TON за ${total} ${sym}, ${bankText}) подана!`);
             document.getElementById('d-ton').value = ''; recalcDeal();
         }
 
@@ -381,10 +347,12 @@
             if (selSt < 50) return msg('Минимум от 50 звёзд!');
             if (!document.getElementById('s-agree').checked) return msg('Примите пользовательское соглашение!');
 
+            const orderId = Math.floor(100 + Math.random() * 900);
+            const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const memo = `STAR-${randomCode}`;
             const usd = ((selSt / 50) * 0.80).toFixed(2);
             const ton = (usd / tonUsd).toFixed(4);
             const nanoTon = Math.round(parseFloat(ton) * 1000000000);
-            const memo = `${selSt} Stars for @${u}`;
             const tonLink = `ton://transfer/${MY_TON_WALLET}?amount=${nanoTon}&text=${encodeURIComponent(memo)}`;
 
             document.getElementById('pay-title').innerText = `${selSt} Stars для @${u}`;
@@ -394,33 +362,17 @@
             document.getElementById('pay-deep-link').href = tonLink;
             document.getElementById('pay-qr').src = 'https://api.qrserver.com' + `/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tonLink)}`;
 
-            window.pendingOrder = { title: `${selSt} Telegram Stars`, sub: `Получатель: @${u}`, sum: `$${usd} (${ton} TON)`, u, stars: selSt, usd, ton };
+            window.pendingOrder = { title: `${selSt} Telegram Stars (#${orderId})`, sub: `Получатель: @${u} | MEMO: ${memo}`, sum: `$${usd} (${ton} TON)`, u, stars: selSt, usd, ton, orderId, memo };
             document.getElementById('pay-modal').style.display = 'flex';
-        }
 
-        function closePay() { document.getElementById('pay-modal').style.display = 'none'; }
-        function copyText(t) { navigator.clipboard?.writeText(t); msg('📋 Скопировано: ' + t); }
-        function confirmPaid() {
-            if (window.pendingOrder) {
-                saveHist(window.pendingOrder);
-                const o = window.pendingOrder;
-                const buyer = tg?.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : (tg?.initDataUnsafe?.user?.first_name || 'Клиент');
-                notifyAdmin(
-                    `⭐ <b>НОВАЯ ОПЛАТА STARS!</b>\n` +
-                    `👤 Покупатель: ${buyer}\n` +
-                    `🎯 Кому начислить: @${o.u}\n` +
-                    `✨ Количество: <b>${o.stars} Stars</b>\n` +
-                    `💰 Оплачено: <b>${o.ton} TON</b> ($${o.usd})`
-                );
-            }
-            closePay();
-            msg('✅ Оплата принята на проверку! Звёзды поступят в течение 5 минут.');
-        }
-
-        function getHist() { try { return JSON.parse(localStorage.getItem('kp_hist') || '[]'); } catch { return []; } }
-        function saveHist(item) { const h = getHist(); const d = new Date(); item.date = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; h.unshift(item); localStorage.setItem('kp_hist', JSON.stringify(h)); }
-        function renderHist() { const l = document.getElementById('h-list'), h = getHist(); if (!h.length) { l.innerHTML = '<div style="text-align:center;color:var(--mut);padding:30px 0;">У вас пока нет активных или завершённых заявок</div>'; return; } l.innerHTML = h.map(i => `<div class="h-it"><div><div style="font-size:13px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--mut);">${i.date}</div></div></div>`).join(''); }
-        function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
-    </script>
-</body>
-</html>
+            const userId = tg?.initDataUnsafe?.user?.id;
+            if (userId) {
+                sendTgMsg(
+                    userId,
+                    `⭐ <b>KRAIMPAY · Telegram Stars</b>\n` +
+                    `Заявка <b>#${orderId}</b>\n\n` +
+                    `<blockquote><b>${selSt} Stars</b> для @${u}\n` +
+                    `К оплате <b>${ton} TON</b></blockquote>\n\n` +
+                    `💎 <b>Кошелёк для оплаты</b>\n` +
+                    `<code>${MY_TON_WALLET}</code>\n\n` +
+                    `📄 <b>MEMO — обязательно в комментарий</b>\n` +
