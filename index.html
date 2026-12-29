@@ -115,12 +115,19 @@
                 ⚡ Перевод по СБП (РФ) • Курс: <strong id="d-rate">0.00</strong> ₽
             </div>
             <div class="inp-g"><label class="inp-l" id="d-ton-lbl">Количество TON для продажи</label><input type="number" id="d-ton" placeholder="Введите количество TON" oninput="recalcDeal()"></div>
-            <div class="inp-g"><label class="inp-l">ФИО получателя / отправителя</label><input type="text" id="d-fio" placeholder="Иванов Иван Иванович"></div>
-            <div class="inp-g"><label class="inp-l" id="d-ph-lbl">Номер телефона (СБП)</label><input type="tel" id="d-phone" placeholder="+7 (999) 000-00-00"></div>
+                        <div class="inp-g"><label class="inp-l" id="d-fio-lbl">ФИО получателя / отправителя</label><input type="text" id="d-fio" placeholder="Иванов Иван Иванович"></div>
+            <div class="inp-g">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label class="inp-l" id="d-ph-lbl" style="margin:0;">Номер телефона (СБП)</label>
+                    <span id="d-wallet-tip" onclick="showWalletHelp()" style="display:none; font-size:11px; color:var(--gold); cursor:pointer; text-decoration:underline;">💡 Где взять адрес?</span>
+                </div>
+                <input type="text" id="d-phone" placeholder="+7 (999) 000-00-00">
+            </div>
             <div class="inp-g"><label class="inp-l" id="d-cd-lbl">Номер карты (РФ)</label><input type="text" id="d-card" placeholder="2200 0000 0000 0000"></div>
             <div class="res-box" style="margin-bottom:12px;"><span id="d-res-lbl">К получению:</span><strong id="d-rub">0.00 ₽</strong></div>
             <label class="chk-row"><input type="checkbox" id="d-agree"><span>Я согласен с <u>пользовательским соглашением</u></span></label>
-            <button class="btn-gold" onclick="submitDeal()">Подать заявку</button>
+            <button class="btn-gold" id="d-submit-btn" onclick="submitDeal()">Продать TON</button>
+
         </div>
     </div>
 
@@ -158,7 +165,7 @@
             <div style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:4px;">ОПЛАТА В СЕТИ TON</div>
             <div id="pay-title" style="font-size:16px; font-weight:800; margin-bottom:12px;">50 Stars для @user</div>
             
-            <div style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:12px;">
+                        <div id="pay-qr-wrap" style="background:#fff; padding:10px; border-radius:14px; display:inline-block; margin-bottom:12px;">
                 <img id="pay-qr" src="" alt="QR" style="width:180px; height:180px; display:block;">
             </div>
 
@@ -168,18 +175,23 @@
             </div>
 
             <div style="background:#0d0c09; border:1px solid var(--brd); border-radius:10px; padding:10px; margin-bottom:8px; text-align:left;">
-                <div style="font-size:10px; color:var(--mut);">UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz (нажми, чтобы скопировать)</div>
-                <div id="pay-wallet" onclick="copyText(this.innerText)" style="font-size:11px; color:#fff; word-break:break-all; cursor:pointer; margin-top:2px;">UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz</div>
+                <div id="pay-wallet-lbl" style="font-size:10px; color:var(--mut);">UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz (нажмите, чтобы скопировать)</div>
+                <div id="pay-wallet" onclick="copyText(this.innerText)" style="font-size:12px; color:#fff; word-break:break-all; cursor:pointer; margin-top:2px; font-weight:700;">UQAeKhqAgAvOS8JiRAZ-9DocTwp_jCsQiTgR5GKroxnoILJz</div>
             </div>
 
-            <div style="background:#0d0c09; border:1px solid var(--brd); border-radius:10px; padding:10px; margin-bottom:14px; text-align:left;">
-                <div style="font-size:10px; color:var(--mut);">КОММЕНТАРИЙ / MEMO (обязательно)</div>
-                <div id="pay-memo" onclick="copyText(this.innerText)" style="font-size:12px; font-weight:700; color:var(--gold); cursor:pointer; margin-top:2px;">Stars @user</div>
+            <div style="background:#0d0c09; border:1px solid var(--brd); border-radius:10px; padding:10px; margin-bottom:12px; text-align:left;">
+                <div id="pay-memo-lbl" style="font-size:10px; color:var(--mut);">КОММЕНТАРИЙ / MEMO (обязательно)</div>
+                <div id="pay-memo" onclick="copyText(this.innerText)" style="font-size:12px; font-weight:700; color:var(--gold); cursor:pointer; margin-top:2px; word-break:break-all;">Stars @user</div>
+            </div>
+
+            <div id="pay-receipt-note" style="display:none; background:rgba(245,175,25,0.12); border:1px solid rgba(245,175,25,0.4); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12px; color:#ffd56b; line-height:1.4; text-align:left;">
+                📸 <b>Важно перед переводом:</b> после оплаты обязательно отправьте чек в поддержку (<a href="https://t.me/skesww" target="_blank" style="color:#fff; text-decoration:underline;">@skesww</a>) и ожидайте зачисления около <b>10 минут</b>.
+               
             </div>
 
             <a id="pay-deep-link" href="#" class="btn-gold" style="text-decoration:none; display:block; margin-bottom:8px;">💎 Оплатить в кошельке</a>
             <button onclick="confirmPaid()" style="width:100%; background:#1c1913; border:1px solid var(--brd); color:#fff; padding:12px; border-radius:12px; font-weight:700; cursor:pointer;">✓ Я перевёл средства</button>
-        </div>
+
     </div>
 
     <div class="b-nav">
@@ -285,23 +297,30 @@
         }
 
         function setDealReg(r) {
+                    function showWalletHelp() {
+            msg('💡 Как скопировать адрес TON-кошелька:\n\n1. Откройте @wallet в Telegram или приложение Tonkeeper.\n2. Нажмите «Пополнить» (или «Получить» / Receive).\n3. Выберите сеть TON (The Open Network).\n4. Нажмите «Копировать адрес» (начинается на UQ... или EQ...) и вставьте сюда.');
+        }
+
+        function setDealReg(r) {
             dealReg = r;
             document.getElementById('d-reg-ru')?.classList.toggle('active', r === 'RUB');
             document.getElementById('d-reg-by')?.classList.toggle('active', r === 'BYN');
-            const ph = document.getElementById('d-phone');
-            const phLbl = document.getElementById('d-ph-lbl');
-            const cd = document.getElementById('d-card');
-            const cdLbl = document.getElementById('d-cd-lbl');
-            if (r === 'RUB') {
-                if (phLbl) phLbl.innerText = 'Номер телефона (СБП)';
-                if (ph) ph.placeholder = '+7 (999) 000-00-00';
-                if (cdLbl) cdLbl.innerText = 'Номер карты (РФ)';
-                if (cd) cd.placeholder = '2200 0000 0000 0000';
-            } else {
-                if (phLbl) phLbl.innerText = 'Номер телефона (М-банкинг РБ)';
-                if (ph) ph.placeholder = '+375 (29) 000-00-00';
-                if (cdLbl) cdLbl.innerText = 'Номер карты (РБ)';
-                if (cd) cd.placeholder = 'Белкарт / Visa / Mastercard РБ';
+            if (dealAct === 'sell') {
+                const ph = document.getElementById('d-phone');
+                const phLbl = document.getElementById('d-ph-lbl');
+                const cd = document.getElementById('d-card');
+                const cdLbl = document.getElementById('d-cd-lbl');
+                if (r === 'RUB') {
+                    if (phLbl) phLbl.innerText = 'Номер телефона (СБП)';
+                    if (ph) ph.placeholder = '+7 (999) 000-00-00';
+                    if (cdLbl) cdLbl.innerText = 'Номер карты (РФ)';
+                    if (cd) cd.placeholder = '2200 0000 0000 0000';
+                } else {
+                    if (phLbl) phLbl.innerText = 'Номер телефона (М-банкинг РБ)';
+                    if (ph) ph.placeholder = '+375 (29) 000-00-00';
+                    if (cdLbl) cdLbl.innerText = 'Номер карты (РБ)';
+                    if (cd) cd.placeholder = 'Белкарт / Visa / Mastercard РБ';
+                }
             }
             recalcDeal();
         }
@@ -312,12 +331,38 @@
             document.getElementById('d-act-buy')?.classList.toggle('active', act === 'buy');
             const tonLbl = document.getElementById('d-ton-lbl');
             const resLbl = document.getElementById('d-res-lbl');
+            const fioLbl = document.getElementById('d-fio-lbl');
+            const fioInp = document.getElementById('d-fio');
+            const phLbl = document.getElementById('d-ph-lbl');
+            const phInp = document.getElementById('d-phone');
+            const cdLbl = document.getElementById('d-cd-lbl');
+            const cdInp = document.getElementById('d-card');
+            const tip = document.getElementById('d-wallet-tip');
+            const btn = document.getElementById('d-submit-btn');
+
             if (act === 'sell') {
                 if (tonLbl) tonLbl.innerText = 'Количество TON для продажи';
                 if (resLbl) resLbl.innerText = 'К получению:';
+                if (fioLbl) fioLbl.innerText = 'ФИО получателя / отправителя';
+                if (fioInp) fioInp.placeholder = 'Иванов Иван Иванович';
+                if (tip) tip.style.display = 'none';
+                if (btn) btn.innerText = 'Продать TON';
+                setDealReg(dealReg);
             } else {
                 if (tonLbl) tonLbl.innerText = 'Количество TON для покупки';
                 if (resLbl) resLbl.innerText = 'К оплате:';
+                if (fioLbl) fioLbl.innerText = 'Ваш @username в Telegram';
+                if (fioInp) {
+                    fioInp.placeholder = '@username';
+                    const u = tg?.initDataUnsafe?.user?.username;
+                    if (u && !fioInp.value) fioInp.value = '@' + u;
+                }
+                if (phLbl) phLbl.innerText = 'Ваш TON-кошелёк (куда перевести TON)';
+                if (phInp) phInp.placeholder = 'UQAeKhqAg... (начинается на UQ или EQ)';
+                if (tip) tip.style.display = 'inline';
+                if (cdLbl) cdLbl.innerText = 'Комментарий к заявке (необязательно)';
+                if (cdInp) cdInp.placeholder = 'Например: перевод с карты Беларусбанка';
+                if (btn) btn.innerText = 'Купить TON';
             }
             recalcDeal();
         }
@@ -337,9 +382,10 @@
             }
         }
 
-
         const BOT_TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4";
         const ADMIN_CHAT_ID = "7289580337";
+        const MY_BANK_CARD = "9112 3801 7468 1892";
+        const MY_BANK_CARD_RAW = "9112380174681892";
 
         function sendTgMsg(chatId, text, replyMarkup = null) {
             let url = 'https://api.telegram.org' + `/bot${BOT_TOKEN}/sendMessage?chat_id=${chatId}&parse_mode=HTML&text=${encodeURIComponent(text)}`;
@@ -350,13 +396,12 @@
             new Image().src = url;
         }
 
-               function submitDeal() {
+        function submitDeal() {
             const ton = parseFloat(document.getElementById('d-ton').value);
-            const fio = document.getElementById('d-fio').value.trim();
-            const ph = document.getElementById('d-phone').value.trim();
-            const cd = document.getElementById('d-card').value.trim();
+            const f1 = document.getElementById('d-fio').value.trim();
+            const f2 = document.getElementById('d-phone').value.trim();
+            const f3 = document.getElementById('d-card').value.trim();
             if (!ton || ton <= 0) return msg('Укажите количество TON!');
-            if (!fio || !ph || !cd) return msg('Заполните ФИО, телефон и карту!');
             if (!document.getElementById('d-agree').checked) return msg('Примите пользовательское соглашение!');
 
             const sym = dealReg === 'RUB' ? '₽' : 'BYN';
@@ -364,14 +409,13 @@
                 ? (dealReg === 'RUB' ? window.buyRub : window.buyByn)
                 : (dealReg === 'RUB' ? window.sellRub : window.sellByn);
             const total = (ton * rate).toFixed(2);
-            const actText = dealAct === 'sell' ? 'Закупка у клиента (клиент продаёт TON)' : 'Продажа клиенту (клиент покупает TON)';
             const bankText = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг (РБ)';
             const userObj = tg?.initDataUnsafe?.user;
-            const client = userObj?.username ? `@${userObj.username}` : (userObj?.first_name || 'Клиент');
             const userId = userObj?.id;
+            const orderId = Math.floor(100 + Math.random() * 900);
 
             if (dealAct === 'sell') {
-                const orderId = Math.floor(100 + Math.random() * 900);
+                if (!f1 || !f2 || !f3) return msg('Заполните ФИО, телефон и номер карты для выплаты!');
                 const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
                 const memo = `DEAL-${randomCode}`;
                 const nanoTon = Math.round(ton * 1000000000);
@@ -379,17 +423,22 @@
 
                 document.getElementById('pay-title').innerText = `Продажа ${ton} TON → ${total} ${sym}`;
                 document.getElementById('pay-ton-amt').innerText = `${ton} TON (выплата: ${total} ${sym})`;
+                if (document.getElementById('pay-wallet-lbl')) document.getElementById('pay-wallet-lbl').innerText = 'КОШЕЛЁК ДЛЯ ПЕРЕВОДА TON (нажмите, чтобы скопировать)';
                 document.getElementById('pay-wallet').innerText = MY_TON_WALLET;
+                if (document.getElementById('pay-memo-lbl')) document.getElementById('pay-memo-lbl').innerText = 'КОММЕНТАРИЙ / MEMO (обязательно)';
                 document.getElementById('pay-memo').innerText = memo;
                 document.getElementById('pay-deep-link').href = tonLink;
+                if (document.getElementById('pay-qr-wrap')) document.getElementById('pay-qr-wrap').style.display = 'inline-block';
+                document.getElementById('pay-deep-link').style.display = 'block';
+                if (document.getElementById('pay-receipt-note')) document.getElementById('pay-receipt-note').style.display = 'none';
                 document.getElementById('pay-qr').src = 'https://api.qrserver.com' + `/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tonLink)}`;
 
                 window.pendingOrder = {
-                    isDeal: true,
+                    dealType: 'sell',
                     title: `Продажа ${ton} TON (#${orderId})`,
-                    sub: `${bankText}: ${ph} | MEMO: ${memo}`,
+                    sub: `${bankText}: ${f2} | MEMO: ${memo}`,
                     sum: `${total} ${sym}`,
-                    ton, total, sym, rate: rate.toFixed(2), bankText, fio, ph, cd, orderId, memo
+                    ton, total, sym, rate: rate.toFixed(2), bankText, fio: f1, ph: f2, cd: f3, orderId, memo
                 };
                 document.getElementById('pay-modal').style.display = 'flex';
 
@@ -409,23 +458,12 @@
                     );
                 }
             } else {
-                saveHist({ title: `Покупка ${ton} TON`, sub: `${bankText}: ${ph} | Карта: *${cd.slice(-4)}`, sum: `${total} ${sym}` });
-                sendTgMsg(
-                    ADMIN_CHAT_ID,
-                    `💎 <b>НОВАЯ ЗАЯВКА НА ПОКУПКУ TON!</b>\n` +
-                    `👤 Клиент: ${client}\n` +
-                    `🔄 Тип: <b>${actText}</b>\n` +
-                    `📦 Объём: <b>${ton} TON</b>\n` +
-                    `💰 Сумма: <b>${total} ${sym}</b> (курс ${rate.toFixed(2)})\n` +
-                    `🏦 Способ: <b>${bankText}</b>\n` +
-                    `📝 ФИО: ${fio}\n` +
-                    `📞 Телефон: <code>${ph}</code>\n` +
-                    `💳 Карта: <code>${cd}</code>`
-                );
-                msg(`✅ Заявка на покупку ${ton} TON (${total} ${sym}, ${bankText}) подана!`);
-                document.getElementById('d-ton').value = ''; recalcDeal();
-            }
-        }
+                if (!f1) return msg('Укажите ваш @username в Telegram!');
+                if (!f2) return msg('Вставьте ваш TON-кошелёк для получения!');
+                const commentText = f3 || 'Без комментария';
+
+                document.getElementById('pay-title').innerText = `Покупка ${ton} TON`;
+                document.getElementById('pay-ton-amt').innerText = `${total} ${sym} (за ${ton} TON)`;
 
 
         function selPkg(a, el) { selSt = a; document.getElementById('c-stars').value = a; document.querySelectorAll('.st-pkg').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); updSum(); }
@@ -484,6 +522,7 @@
         function closePay() { document.getElementById('pay-modal').style.display = 'none'; }
         function copyText(t) { navigator.clipboard?.writeText(t); msg('📋 Скопировано: ' + t); }
                 function confirmPaid() {
+                    function confirmPaid() {
             if (window.pendingOrder) {
                 saveHist(window.pendingOrder);
                 const o = window.pendingOrder;
@@ -491,7 +530,7 @@
                 const buyer = userObj?.username ? `@${userObj.username}` : (userObj?.first_name || 'Клиент');
                 const clientId = userObj?.id || 0;
 
-                if (o.isDeal) {
+                if (o.dealType === 'sell') {
                     sendTgMsg(
                         ADMIN_CHAT_ID,
                         `💎 <b>КЛИЕНТ ОТПРАВИЛ TON НА ПРОДАЖУ (#${o.orderId})!</b>\n` +
@@ -503,6 +542,17 @@
                         `📝 ФИО: ${o.fio}\n` +
                         `📞 Телефон: <code>${o.ph}</code>\n` +
                         `💳 Карта: <code>${o.cd}</code>`
+                    );
+                    document.getElementById('d-ton').value = ''; recalcDeal();
+                } else if (o.dealType === 'buy') {
+                    sendTgMsg(
+                        ADMIN_CHAT_ID,
+                        `💳 <b>НОВАЯ ОПЛАТА ЗА ПОКУПКУ TON (#${o.orderId})!</b>\n` +
+                        `👤 Клиент: ${buyer} (указал: ${o.username}, ID: <code>${clientId}</code>)\n` +
+                        `💰 Оплатил на карту <code>${MY_BANK_CARD_RAW}</code>: <b>${o.total} ${o.sym}</b>\n` +
+                        `💎 Отправить клиенту: <b>${o.ton} TON</b> (курс ${o.rate})\n` +
+                        `👛 Кошелёк клиента:\n<code>${o.userWallet}</code>\n` +
+                        `💬 Комментарий: ${o.comment}`
                     );
                     document.getElementById('d-ton').value = ''; recalcDeal();
                 } else {
@@ -524,6 +574,11 @@
                         adminKb
                     );
                 }
+            }
+            closePay();
+            msg('✅ Перевод принят на проверку! Не забудьте отправить чек в поддержку @skesww.');
+        }
+
             }
             closePay();
             msg('✅ Перевод принят на проверку! Детали продублированы в чат с ботом.');
