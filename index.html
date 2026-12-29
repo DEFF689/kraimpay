@@ -199,7 +199,12 @@
 
                               
 
-                let rubPerByn = 28.5;
+                        let rubPerByn = 28.5;
+        window.sellByn = 2.60;
+        window.buyByn = 2.20;
+        window.sellRub = +(2.60 * rubPerByn).toFixed(2);
+        window.buyRub = +(2.20 * rubPerByn).toFixed(2);
+
 
         async function loadRate() {
             try {
