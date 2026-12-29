@@ -231,24 +231,25 @@
         }
         loadRate(); setInterval(loadRate, 60000);
 
-        function updRateUI() {
+               function updRateUI() {
             const sym = cur === 'RUB' ? '₽' : 'BYN';
             const sRate = cur === 'RUB' ? window.sellRub : window.sellByn;
             const bRate = cur === 'RUB' ? window.buyRub : window.buyByn;
             const isSell = mode === 'sell';
             const activeRate = isSell ? sRate : bRate;
 
-            if (document.getElementById('r-title')) document.getElementById('r-title').innerText = `Курс TON (${cur}) • Покупка: ${sRate.toFixed(2)} ${sym} | Продажа нам: ${bRate.toFixed(2)} ${sym}`;
-            if (document.getElementById('live-rate')) document.getElementById('live-rate').innerText = `${activeRate.toFixed(2)} ${sym}`;
-            if (document.getElementById('r-main')) document.getElementById('r-main').innerText = `${sRate.toFixed(2)} ${sym}`;
-            if (document.getElementById('r-sell')) document.getElementById('r-sell').innerText = `${sRate.toFixed(2)} ${sym}`;
-            if (document.getElementById('r-buy')) document.getElementById('r-buy').innerText = `${bRate.toFixed(2)} ${sym}`;
+            if (document.getElementById('r-title')) {
+                document.getElementById('r-title').innerText = `Курс TON (${cur}) • Продажа: ${sRate.toFixed(2)} ${sym} | Закупка: ${bRate.toFixed(2)} ${sym}`;
+            }
+            if (document.getElementById('live-rate')) {
+                document.getElementById('live-rate').innerText = `${activeRate.toFixed(2)} ${sym}`;
+            }
         }
 
-        function setCur(c, el) {
+        function setCur(c) {
             cur = c;
-            document.querySelectorAll('#tab-rates .sub-tab').forEach(t => t.classList.remove('active'));
-            if (el) el.classList.add('active');
+            document.getElementById('cur-rub')?.classList.toggle('active', c === 'RUB');
+            document.getElementById('cur-byn')?.classList.toggle('active', c === 'BYN');
             updRateUI(); recalc();
         }
 
@@ -256,40 +257,68 @@
             mode = m;
             document.getElementById('c-sell')?.classList.toggle('active', m === 'sell');
             document.getElementById('c-buy')?.classList.toggle('active', m === 'buy');
+            const lbl = document.getElementById('c-lbl');
+            const rlbl = document.getElementById('c-rlbl');
             const hint = document.getElementById('c-hint');
-            if (hint) hint.innerText = m === 'sell' ? 'Покупка TON у нас (курс продажи клиенту)' : 'Продажа TON нам (курс закупки у клиента)';
+            if (m === 'sell') {
+                if (lbl) lbl.innerText = 'Сколько TON вы хотите продать?';
+                if (rlbl) rlbl.innerText = 'Вы получите денег:';
+                if (hint) hint.innerText = 'Продажа TON нам (курс закупки у клиента)';
+            } else {
+                if (lbl) lbl.innerText = 'Сколько TON вы хотите купить?';
+                if (rlbl) rlbl.innerText = 'К оплате:';
+                if (hint) hint.innerText = 'Покупка TON у нас (курс продажи клиенту)';
+            }
             updRateUI(); recalc();
         }
 
         function recalc() {
-            const a = parseFloat(document.getElementById('c-ton')?.value) || 0;
+            const a = parseFloat(document.getElementById('c-inp')?.value) || 0;
             const sym = cur === 'RUB' ? '₽' : 'BYN';
+            // sell = клиент продаёт нам (закупка 2.20 BYN), buy = клиент покупает у нас (продажа 2.60 BYN)
             const rate = mode === 'sell'
-                ? (cur === 'RUB' ? window.sellRub : window.sellByn)
-                : (cur === 'RUB' ? window.buyRub : window.buyByn);
-            if (document.getElementById('c-res')) document.getElementById('c-res').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+                ? (cur === 'RUB' ? window.buyRub : window.buyByn)
+                : (cur === 'RUB' ? window.sellRub : window.sellByn);
+            if (document.getElementById('c-rval')) {
+                document.getElementById('c-rval').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+            }
         }
 
-        function setDealReg(r, el) {
+        function setDealReg(r) {
             dealReg = r;
-            document.querySelectorAll('#deal-reg-tabs .sub-tab, #deal-reg-tabs .tab').forEach(t => t.classList.remove('active', 'act'));
-            if (el) el.classList.add('active', 'act');
+            document.getElementById('d-reg-ru')?.classList.toggle('active', r === 'RUB');
+            document.getElementById('d-reg-by')?.classList.toggle('active', r === 'BYN');
             const ph = document.getElementById('d-phone');
+            const phLbl = document.getElementById('d-ph-lbl');
             const cd = document.getElementById('d-card');
+            const cdLbl = document.getElementById('d-cd-lbl');
             if (r === 'RUB') {
-                if (ph) ph.placeholder = '+7 (999) 000-00-00 (СБП)';
-                if (cd) cd.placeholder = 'Номер карты РФ (2200...)';
+                if (phLbl) phLbl.innerText = 'Номер телефона (СБП)';
+                if (ph) ph.placeholder = '+7 (999) 000-00-00';
+                if (cdLbl) cdLbl.innerText = 'Номер карты (РФ)';
+                if (cd) cd.placeholder = '2200 0000 0000 0000';
             } else {
-                if (ph) ph.placeholder = '+375 (29) 000-00-00 (М-банкинг)';
-                if (cd) cd.placeholder = 'Номер карты РБ (Белкарт / Visa / MC)';
+                if (phLbl) phLbl.innerText = 'Номер телефона (М-банкинг РБ)';
+                if (ph) ph.placeholder = '+375 (29) 000-00-00';
+                if (cdLbl) cdLbl.innerText = 'Номер карты (РБ)';
+                if (cd) cd.placeholder = 'Белкарт / Visa / Mastercard РБ';
             }
             recalcDeal();
         }
 
-        function setDealAct(act, el) {
+        function setDealAct(act) {
             dealAct = act;
-            document.querySelectorAll('#deal-act-tabs .sub-tab, #deal-act-tabs .tab').forEach(t => t.classList.remove('active', 'act'));
-            if (el) el.classList.add('active', 'act');
+            document.getElementById('d-act-sell')?.classList.toggle('active', act === 'sell');
+            document.getElementById('d-act-buy')?.classList.toggle('active', act === 'buy');
+            const tonLbl = document.getElementById('d-ton-lbl');
+            const resLbl = document.getElementById('d-res-lbl');
+            if (act === 'sell') {
+                if (tonLbl) tonLbl.innerText = 'Количество TON для продажи';
+                if (resLbl) resLbl.innerText = 'К получению:';
+            } else {
+                if (tonLbl) tonLbl.innerText = 'Количество TON для покупки';
+                if (resLbl) resLbl.innerText = 'К оплате:';
+            }
             recalcDeal();
         }
 
@@ -302,9 +331,12 @@
 
             const method = dealReg === 'RUB' ? 'СБП (РФ)' : 'М-банкинг / Карта РБ';
             const badge = document.getElementById('d-bank-badge');
-            if (badge) badge.innerHTML = `⚡ ${method} • Курс: <strong id="d-rate">${rate.toFixed(2)}</strong> ${sym}`;
-            if (document.getElementById('d-rub')) document.getElementById('d-rub').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+            if (badge) badge.innerHTML = `⚡ Перевод по ${method} • Курс: <strong id="d-rate">${rate.toFixed(2)}</strong> ${sym}`;
+            if (document.getElementById('d-rub')) {
+                document.getElementById('d-rub').innerText = `${(a * rate).toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2})} ${sym}`;
+            }
         }
+
 
         const BOT_TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4";
         const ADMIN_CHAT_ID = "7289580337";
