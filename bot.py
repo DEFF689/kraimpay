@@ -1,10 +1,12 @@
+import os
 import asyncio
+from aiohttp import web
 from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4"
-URL = "https://deff689.github.io/kraimpay/"
+URL = "https://deff689.github.io/kraimpay"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
@@ -28,7 +30,18 @@ async def cmd_start(message: Message):
         parse_mode="HTML"
     )
 
+async def handle_ping(request):
+    return web.Response(text="Bot is alive!")
+
 async def main():
+    app = web.Application()
+    app.router.add_get('/', handle_ping)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, '0.0.0.0', port)
+    await site.start()
+
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
 
