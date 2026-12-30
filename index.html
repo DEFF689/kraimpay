@@ -77,33 +77,47 @@
 <body>
    <div class="live-bg"></div>
   <div class="live-particles"></div>
-  <div class="ton-shapes">
-    <!-- Монета TON 1 (слева вверху) -->
-    <svg class="shape s1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#0098EA" fill-opacity="0.25" stroke="#38b6ff" stroke-width="4"/><path d="M30 36 H70 L50 72 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="36" x2="50" y2="72" stroke="#fff" stroke-width="5"/></svg>
-    <!-- Монета TON 2 (справа внизу) -->
-    <svg class="shape s2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#0098EA" fill-opacity="0.25" stroke="#38b6ff" stroke-width="4"/><path d="M30 36 H70 L50 72 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="36" x2="50" y2="72" stroke="#fff" stroke-width="5"/></svg>
-    <!-- Кристалл TON (центр-верх) -->
-    <svg class="shape s3" viewBox="0 0 100 100"><path d="M22 30 H78 L50 80 Z" fill="rgba(56,182,255,0.2)" stroke="#38b6ff" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="30" x2="50" y2="80" stroke="#38b6ff" stroke-width="5"/></svg>
-    <!-- Звезда 1 -->
-    <svg class="shape s4" viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.22)" stroke="#6bc5ff" stroke-width="4" stroke-linejoin="round"/></svg>
-    <!-- Звезда 2 -->
-    <svg class="shape s5" viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.18)" stroke="#6bc5ff" stroke-width="4" stroke-linejoin="round"/></svg>
-    <!-- Звезда 3 -->
-    <svg class="shape s6" viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.2)" stroke="#6bc5ff" stroke-width="4" stroke-linejoin="round"/></svg>
-  </div>
+    <div class="ton-shapes" id="ton-shapes"></div>
   <style>
     .ton-shapes { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-    .shape { position: absolute; filter: drop-shadow(0 0 14px rgba(0, 152, 234, 0.65)); opacity: 0.7; }
-    .s1 { width: 95px; top: 8%; left: 6%; animation: levitate 9s ease-in-out infinite alternate; }
-    .s2 { width: 110px; bottom: 12%; right: 6%; animation: levitate 11s ease-in-out infinite alternate-reverse; }
-    .s3 { width: 55px; top: 18%; right: 22%; animation: levitate 7s ease-in-out infinite alternate; }
-    .s4 { width: 65px; top: 45%; left: 10%; animation: levitate 8s ease-in-out infinite alternate-reverse; }
-    .s5 { width: 50px; top: 10%; right: 8%; animation: levitate 10s ease-in-out infinite alternate; }
-    .s6 { width: 70px; bottom: 22%; left: 22%; animation: levitate 12s ease-in-out infinite alternate; }
+    .shape { position: absolute; filter: drop-shadow(0 0 8px rgba(0, 152, 234, 0.7)); animation: levitate ease-in-out infinite alternate; }
     @keyframes levitate {
-      0%   { transform: translateY(0px) rotate(-6deg) scale(1); }
-      100% { transform: translateY(-18px) rotate(8deg) scale(1.06); }
+      0%   { transform: translate(0, 0) rotate(-8deg) scale(1); }
+      100% { transform: translate(8px, -16px) rotate(10deg) scale(1.08); }
     }
+  </style>
+  <script>
+    (function() {
+      const box = document.getElementById('ton-shapes');
+      const icons = [
+        // Монета TON
+        '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#0098EA" fill-opacity="0.28" stroke="#38b6ff" stroke-width="5"/><path d="M30 36 H70 L50 72 Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><line x1="50" y1="36" x2="50" y2="72" stroke="#fff" stroke-width="6"/></svg>',
+        // Кристалл TON
+        '<svg viewBox="0 0 100 100"><path d="M22 30 H78 L50 80 Z" fill="rgba(56,182,255,0.25)" stroke="#38b6ff" stroke-width="6" stroke-linejoin="round"/><line x1="50" y1="30" x2="50" y2="80" stroke="#38b6ff" stroke-width="6"/></svg>',
+        // Звезда
+        '<svg viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.25)" stroke="#6bc5ff" stroke-width="5" stroke-linejoin="round"/></svg>',
+        // Знак процента %
+        '<svg viewBox="0 0 100 100"><circle cx="30" cy="30" r="12" fill="none" stroke="#6bc5ff" stroke-width="7"/><circle cx="70" cy="70" r="12" fill="none" stroke="#6bc5ff" stroke-width="7"/><line x1="75" y1="22" x2="25" y2="78" stroke="#38b6ff" stroke-width="8" stroke-linecap="round"/></svg>'
+      ];
+      // Количество значков (сейчас 32 штуки)
+      for (let i = 0; i < 32; i++) {
+        const el = document.createElement('div');
+        el.className = 'shape';
+        el.innerHTML = icons[i % icons.length];
+        // Мелкий размер от 16 до 38 пикселей
+        const size = Math.floor(Math.random() * 22) + 16;
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left = (Math.random() * 96) + '%';
+        el.style.top = (Math.random() * 96) + '%';
+        el.style.opacity = (Math.random() * 0.45 + 0.35).toFixed(2);
+        el.style.animationDuration = (Math.random() * 6 + 6).toFixed(1) + 's';
+        el.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
+        box.appendChild(el);
+      }
+    })();
+  </script>
+
   </style>
 
     <div id="tab-home" class="tab active">
