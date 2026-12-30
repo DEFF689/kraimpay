@@ -1640,5 +1640,36 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
   }
 </script>
 
+<style>
+  /* Полноэкранный режим для окна кейса 24/7 */
+  #case-modal {
+    padding: 0 !important;
+    align-items: stretch !important;
+    background: rgba(5, 14, 33, 0.96) !important;
+  }
+  #case-modal .w-card {
+    max-width: 100% !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: calc(env(safe-area-inset-top, 44px) + 56px) 16px 40px !important;
+  }
+  #case-modal .roulette-wrap {
+    height: 132px !important;
+  }
+  #case-modal .roulette-center-frame {
+    height: 112px !important;
+  }
+  #case-modal .r-item {
+    height: 104px !important;
+  }
+</style>
 </body>
 </html>
