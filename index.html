@@ -867,5 +867,55 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
   }
 </style>
 
+<!-- Блок бонусного баланса на главной вкладке -->
+<script>
+  let balTon = parseFloat(localStorage.getItem('kp_bal_ton') || '0');
+  let balStars = parseInt(localStorage.getItem('kp_bal_stars') || '0', 10);
+
+  function renderBalance() {
+    const tEl = document.getElementById('ui-bal-ton');
+    const sEl = document.getElementById('ui-bal-stars');
+    if (tEl) tEl.textContent = balTon.toFixed(2) + ' TON';
+    if (sEl) sEl.textContent = balStars + ' ⭐';
+  }
+
+  
+     function withdrawBalance() {
+    if (balTon < 1 && balStars < 15) {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      const msg = 'Минимальный вывод — от 1 TON или от 15 ⭐.\n\nВаш баланс: ' + balTon.toFixed(2) + ' TON и ' + balStars + ' ⭐.';
+      if (tg && tg.showAlert) tg.showAlert(msg);
+      else alert(msg);
+      return;
+    }
+    const text = encodeURIComponent(`Здравствуйте! Хочу вывести бонусный баланс из KRAIMPAY: ${balTon.toFixed(2)} TON и ${balStars} Stars.`);
+    const url = 'https://' + 't.me/skesww?text=' + text;
+       const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+    else window.open(url, '_blank');
+
+  }
+
+
+  (function() {
+    const homeTab = document.getElementById('tab-home');
+    if (homeTab) {
+      const balCard = document.createElement('div');
+      balCard.className = 'card';
+      balCard.style.cssText = 'padding: 14px 16px; margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;';
+      balCard.innerHTML = `
+        <div>
+          <div style="font-size:11px; color:#9ab0cc; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Ваш бонусный баланс</div>
+          <div style="font-size:17px; font-weight:700; color:#fff;">
+            <span id="ui-bal-ton" style="color:#6ab2ff;">0.00 TON</span> &nbsp;•&nbsp; <span id="ui-bal-stars" style="color:#ffd166;">0 ⭐</span>
+          </div>
+        </div>
+        <button onclick="withdrawBalance()" style="padding:8px 14px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer;">Вывести</button>
+      `;
+      homeTab.appendChild(balCard);
+      renderBalance();
+    }
+  })();
+</script>
 </body>
 </html>
