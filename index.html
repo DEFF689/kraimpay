@@ -917,5 +917,124 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
     }
   })();
 </script>
+<!-- Кастомное стильное окно уведомлений вместо стандартных серых попапов -->
+<div id="custom-alert" class="ca-overlay" style="display: none;" onclick="if(event.target===this) closeCustomAlert()">
+  <div class="ca-card">
+    <div id="ca-icon" class="ca-icon">💎</div>
+    <div id="ca-title" class="ca-title">Уведомление</div>
+    <div id="ca-text" class="ca-text"></div>
+    <button class="ca-btn" onclick="closeCustomAlert()">Понятно</button>
+  </div>
+</div>
+
+<style>
+  .ca-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(3, 9, 22, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: caFade 0.2s ease-out;
+  }
+  .ca-card {
+    width: 100%;
+    max-width: 330px;
+    background: linear-gradient(160deg, rgba(13, 30, 66, 0.94) 0%, rgba(7, 17, 40, 0.96) 100%) !important;
+    border: 1px solid rgba(98, 168, 255, 0.45) !important;
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 152, 234, 0.18) !important;
+    animation: caPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ca-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: rgba(56, 182, 255, 0.16);
+    border: 1px solid rgba(98, 168, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+  .ca-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+  .ca-text {
+    font-size: 14px;
+    line-height: 1.48;
+    color: #b4c8e4;
+    margin-bottom: 20px;
+    white-space: pre-line;
+  }
+  .ca-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    background: linear-gradient(135deg, rgba(0, 152, 234, 0.65) 0%, rgba(38, 114, 214, 0.75) 100%) !important;
+    border: 1px solid rgba(98, 168, 255, 0.65) !important;
+    color: #ffffff !important;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 152, 234, 0.25) !important;
+  }
+  .ca-btn:active { transform: scale(0.97); }
+  @keyframes caFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes caPop { from { opacity: 0; transform: scale(0.9) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+</style>
+
+<script>
+  function showCustomAlert(rawMsg) {
+    let text = String(rawMsg || '');
+    let icon = '💎';
+    let title = 'Информация';
+
+    // Автоматически подбираем красивую иконку и заголовок под смысл текста
+    if (text.includes('✅') || text.toLowerCase().includes('принят')) {
+      icon = '✅';
+      title = 'Заявка принята';
+      text = text.replace('✅', '').trim();
+    } else if (text.includes('❌') || text.toLowerCase().includes('ошибк') || text.toLowerCase().includes('неверн') || text.toLowerCase().includes('заполните')) {
+      icon = '⚠️';
+      title = 'Обратите внимание';
+      text = text.replace('❌', '').trim();
+    } else if (text.toLowerCase().includes('минимальный вывод') || text.toLowerCase().includes('баланс')) {
+      icon = '💰';
+      title = 'Бонусный баланс';
+    }
+
+    document.getElementById('ca-icon').textContent = icon;
+    document.getElementById('ca-title').textContent = title;
+    document.getElementById('ca-text').textContent = text;
+    document.getElementById('custom-alert').style.display = 'flex';
+  }
+
+  function closeCustomAlert() {
+    document.getElementById('custom-alert').style.display = 'none';
+  }
+
+  // Перехватываем все стандартные alert() и tg.showAlert() во всём приложении
+  window.alert = showCustomAlert;
+  (function() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.showAlert = function(msg, cb) {
+        showCustomAlert(msg);
+        if (typeof cb === 'function') cb();
+      };
+    }
+  })();
+</script>
 </body>
 </html>
