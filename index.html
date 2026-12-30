@@ -2091,5 +2091,56 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
     box-shadow: 0 0 10px rgba(0, 152, 234, 0.4);
   }
 </style>
+<script>
+  // Замените на адрес вашего сервера, где крутится bot.py (например, https://onrender.com)
+  const INVOICE_API_URL = 'https://ВАШ_СЕРВЕР/api/stars-invoice';
+
+  async function submitStarsDeposit() {
+    const val = parseInt(document.getElementById('dep-stars-input').value || '0', 10);
+    if (val <= 0) {
+      alert('Укажите корректное количество звёзд');
+      return;
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const btn = document.querySelector('#dep-step-stars .w-btn');
+    const oldText = btn.textContent;
+    btn.textContent = '⏳ Создаём счёт...';
+
+    try {
+      const resp = await fetch(INVOICE_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: val,
+          user_id: tg?.initDataUnsafe?.user?.id || 0
+        })
+      });
+      const data = await resp.json();
+
+      if (data.ok && data.invoice_link && tg && typeof tg.openInvoice === 'function') {
+        // Вызываем ту самую нативную менюшку оплаты Telegram Stars
+        tg.openInvoice(data.invoice_link, function(status) {
+          if (status === 'paid') {
+            balStars += val;
+            localStorage.setItem('kp_bal_stars', String(balStars));
+            if (typeof addHistoryItem === 'function') addHistoryItem('Пополнение: +' + val + ' ⭐');
+            if (typeof renderBalance === 'function') renderBalance();
+            closeDepositModal();
+            alert('✅ Оплата прошла успешно! Баланс пополнен на ' + val + ' ⭐.');
+          } else if (status === 'failed') {
+            alert('❌ Ошибка при оплате звёздами.');
+          }
+        });
+      } else {
+        alert('⚠️ Не удалось открыть счёт. Проверьте подключение сервера бота.');
+      }
+    } catch (e) {
+      alert('⚠️ Сервер оплаты временно недоступен.');
+    } finally {
+      btn.textContent = oldText;
+    }
+  }
+</script>
 </body>
 </html>
