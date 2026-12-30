@@ -780,5 +780,86 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
     }
   })();
 </script>
+<!-- Приветственная табличка при входе -->
+<div id="welcome-modal" class="w-overlay">
+  <div class="w-card">
+    <div class="w-icon">💎</div>
+    <div class="w-title">Добро пожаловать в KRAIMPAY</div>
+    <div class="w-text">
+      Быстрый и безопасный обмен TON и Telegram Stars.<br>
+      Выгодный курс, поддержка 24/7 и моментальные выплаты.
+    </div>
+    <button class="w-btn" onclick="closeWelcome()">Продолжить</button>
+  </div>
+</div>
+
+<style>
+  .w-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(3, 9, 22, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: wFadeIn 0.25s ease-out;
+  }
+  .w-card {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(11, 24, 54, 0.92) !important;
+    border: 1px solid rgba(98, 168, 255, 0.45) !important;
+    border-radius: 20px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+    animation: wPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .w-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+  }
+  .w-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+  .w-text {
+    font-size: 14px;
+    line-height: 1.45;
+    color: #a9bfdc;
+    margin-bottom: 20px;
+  }
+  .w-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    background: rgba(38, 114, 214, 0.75) !important;
+    border: 1px solid rgba(98, 168, 255, 0.65) !important;
+    color: #ffffff !important;
+    cursor: pointer;
+  }
+  @keyframes wFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes wPopIn {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+</style>
+
+<script>
+  function closeWelcome() {
+    const m = document.getElementById('welcome-modal');
+    if (m) m.style.display = 'none';
+  }
+</script>
 </body>
 </html>
