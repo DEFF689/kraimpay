@@ -72,7 +72,57 @@
         .n-it { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mut); font-size: 10px; font-weight: 600; cursor: pointer; }
         .n-it.active { color: var(--gold); }
         .n-ic { font-size: 18px; }
-   </style>
+  /* Прозрачный стеклянный стиль для всех карточек, кнопок и меню */
+:root {
+  --card: rgba(10, 22, 48, 0.42);
+  --brd: rgba(107, 197, 255, 0.25);
+  --dim: rgba(56, 182, 255, 0.16);
+}
+
+.card, .s-box, .l-btn, .st-pkg, .h-item, input, select, textarea,
+[class*="card"], [class*="box"], [class*="btn"], [class*="tab"], [class*="pkg"], [class*="inp"] {
+  background-color: rgba(10, 22, 48, 0.42) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-color: rgba(107, 197, 255, 0.25) !important;
+}
+
+.card-hi {
+  background: linear-gradient(135deg, rgba(56, 182, 255, 0.18) 0%, rgba(10, 22, 48, 0.48) 100%) !important;
+}
+
+/* Прозрачные кнопки с мягкой подсветкой при нажатии и активном состоянии */
+button, .btn, [role="button"], .st-pkg.sel {
+  background: rgba(56, 182, 255, 0.16) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(107, 197, 255, 0.35) !important;
+  color: #ffffff !important;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+button:active, .btn:active, .l-btn:active {
+  background: rgba(56, 182, 255, 0.32) !important;
+  transform: scale(0.98);
+}
+
+/* Активные вкладки переключателей (РФ/РБ, Продать/Купить, главные жёлтые кнопки) */
+button.active, .active[class*="btn"], .active[class*="tab"],
+button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold)"], [style*="background:var(--gold)"] {
+  background: rgba(245, 179, 36, 0.26) !important;
+  border: 1px solid rgba(245, 179, 36, 0.75) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 16px rgba(245, 179, 36, 0.22) !important;
+}
+
+/* Прозрачное нижнее меню */
+.b-nav {
+  background: rgba(7, 16, 36, 0.55) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-top: 1px solid rgba(107, 197, 255, 0.22) !important;
+}
+ </style>
 </head>
 <body>
    <div class="live-bg"></div>
