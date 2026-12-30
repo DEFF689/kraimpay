@@ -1671,5 +1671,117 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
     height: 104px !important;
   }
 </style>
+<script>
+  (function() {
+    // Находим кнопку кейса на главном экране и заменяем эмодзи 🎁 на детальную 3D-векторную графику TON Case
+    const caseBtn = document.querySelector('.case-box-btn');
+    if (caseBtn) {
+      caseBtn.style.width = '128px'; // Сделаем карточку чуть шире для солидности
+      caseBtn.style.padding = '12px 8px';
+      
+      caseBtn.innerHTML = `
+        <svg viewBox="0 0 180 150" style="width:104px; height:86px; margin:0 auto 4px; display:block; overflow:visible;">
+          <defs>
+            <!-- Неоновое голубое сияние изнутри сундука -->
+            <radialGradient id="caseInnerGlow" cx="50%" cy="42%" r="55%">
+              <stop offset="0%" stop-color="#60c5ff" stop-opacity="1"/>
+              <stop offset="45%" stop-color="#0098EA" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#0098EA" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Темно-синий металлический корпус -->
+            <linearGradient id="caseMetal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e2d4d"/>
+              <stop offset="50%" stop-color="#111a2e"/>
+              <stop offset="100%" stop-color="#090e1a"/>
+            </linearGradient>
+            <!-- Крышка кейса -->
+            <linearGradient id="caseLidMetal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a3f6b"/>
+              <stop offset="100%" stop-color="#15223d"/>
+            </linearGradient>
+            <!-- Неоновые полоски -->
+            <filter id="neonBlur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+
+          <!-- Тень под кейсом -->
+          <ellipse cx="90" cy="138" rx="64" ry="8" fill="rgba(0, 0, 0, 0.65)" />
+
+          <!-- Яркое синее свечение из щели -->
+          <ellipse class="chest-pulse-glow" cx="90" cy="62" rx="68" ry="38" fill="url(#caseInnerGlow)" />
+
+          <!-- Парящие белые звёздочки и искры вокруг -->
+          <g class="chest-sparks">
+            <polygon points="90,26 93,34 101,37 93,40 90,48 87,40 79,37 87,34" fill="#ffffff" filter="url(#neonBlur)"/>
+            <polygon points="32,52 34,57 39,59 34,61 32,66 30,61 25,59 30,57" fill="#bae6fd"/>
+            <polygon points="148,48 150,53 155,55 150,57 148,62 146,57 141,55 146,53" fill="#bae6fd"/>
+            <circle cx="24" cy="76" r="2.5" fill="#7dd3fc"/>
+            <circle cx="156" cy="72" r="2.5" fill="#7dd3fc"/>
+            <!-- Лучи света справа и слева -->
+            <path d="M142 35 L154 28 M146 43 L160 40" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M38 38 L26 31 M34 46 L20 43" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- Приоткрытая верхняя крышка сундука -->
+          <g style="transform: rotate(-6deg); transform-origin: 35px 62px;">
+            <path d="M30 60 L44 26 Q47 21 54 21 H126 Q133 21 136 26 L150 60 Z" fill="url(#caseLidMetal)" stroke="#38bdf8" stroke-width="2"/>
+            <!-- Внутренняя светящаяся часть крышки -->
+            <path d="M34 60 L146 60 L140 53 L40 53 Z" fill="#38bdf8" opacity="0.85"/>
+            <!-- Ребра жесткости на крышке -->
+            <rect x="56" y="21" width="12" height="36" rx="2" fill="#172542" stroke="#38bdf8" stroke-width="1.2"/>
+            <rect x="112" y="21" width="12" height="36" rx="2" fill="#172542" stroke="#38bdf8" stroke-width="1.2"/>
+            <!-- Неоновые полоски по бокам крышки -->
+            <path d="M36 45 L41 33" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" filter="url(#neonBlur)"/>
+            <path d="M144 45 L139 33" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" filter="url(#neonBlur)"/>
+          </g>
+
+          <!-- Нижний основной корпус сундука -->
+          <rect x="30" y="64" width="120" height="72" rx="12" fill="url(#caseMetal)" stroke="#38bdf8" stroke-width="2.2"/>
+          
+          <!-- Боковые неоновые вставки на корпусе -->
+          <rect x="35" y="80" width="8" height="38" rx="3" fill="#0ea5e9" filter="url(#neonBlur)"/>
+          <rect x="137" y="80" width="8" height="38" rx="3" fill="#0ea5e9" filter="url(#neonBlur)"/>
+          <rect x="47" y="76" width="10" height="6" rx="2" fill="#38bdf8" filter="url(#neonBlur)"/>
+          <rect x="123" y="76" width="10" height="6" rx="2" fill="#38bdf8" filter="url(#neonBlur)"/>
+
+          <!-- Замки/защелки сверху корпуса -->
+          <rect x="55" y="60" width="14" height="14" rx="3" fill="#1e2d4d" stroke="#7dd3fc" stroke-width="1.8"/>
+          <rect x="111" y="60" width="14" height="14" rx="3" fill="#1e2d4d" stroke="#7dd3fc" stroke-width="1.8"/>
+
+          <!-- Фирменный треугольник с буквой T и надпись TON по центру -->
+          <g transform="translate(0, 3)">
+            <!-- Внешний контур треугольника TON -->
+            <path d="M71 78 H109 L90 108 Z" fill="rgba(56, 189, 248, 0.15)" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" filter="url(#neonBlur)"/>
+            <!-- Буква T внутри -->
+            <path d="M81 84 H99 M90 84 V101" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <!-- Текст TON снизу -->
+            <text x="90" y="124" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" font-family="-apple-system, BlinkMacSystemFont, sans-serif" letter-spacing="1.5" filter="url(#neonBlur)">TON</text>
+          </g>
+        </svg>
+        <div style="font-size:13px; font-weight:800; color:#fff; letter-spacing:0.4px;">TON Case</div>
+      `;
+    }
+  })();
+</script>
+
+<style>
+  /* Плавная пульсация неонового света изнутри кейса */
+  .chest-pulse-glow {
+    animation: glowBreath 2.5s ease-in-out infinite alternate;
+  }
+  .chest-sparks {
+    animation: sparksFloat 3s ease-in-out infinite alternate;
+  }
+  @keyframes glowBreath {
+    0% { opacity: 0.7; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1.08); }
+  }
+  @keyframes sparksFloat {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-4px); }
+  }
+</style>
 </body>
 </html>
