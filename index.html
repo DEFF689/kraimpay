@@ -860,6 +860,12 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
     const m = document.getElementById('welcome-modal');
     if (m) m.style.display = 'none';
   }
-</script>
+</script><style>
+  body {
+    padding-top: calc(env(safe-area-inset-top, 44px) + 56px) !important;
+    padding-bottom: 96px !important;
+  }
+</style>
+
 </body>
 </html>
