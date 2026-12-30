@@ -10,7 +10,8 @@
         :root { --bg: #0a0907; --card: #14120e; --brd: #2a2419; --gold: #f5b324; --dim: rgba(245,179,36,0.14); --txt: #f5f3ef; --mut: #8c8578; --grn: #2ecc71; --red: #e74c3c; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg); color: var(--txt); min-height: 100vh; padding: 16px 16px 88px; position: relative; overflow-x: hidden; }
-.live-bg { position: fixed; inset: -6%; background: linear-gradient(rgba(7, 13, 28, 0.35), rgba(7, 13, 28, 0.55)), url('bg.jpg') no-repeat center center; background-size: cover; z-index: -2; animation: floatBg 18s ease-in-out infinite alternate; will-change: transform; }
+.live-bg { position: fixed; inset: -6%; background: radial-gradient(circle at 20% 25%, rgba(0, 152, 234, 0.45) 0%, transparent 50%), radial-gradient(circle at 80% 75%, rgba(0, 119, 255, 0.4) 0%, transparent 50%), linear-gradient(180deg, #06132b 0%, #091d42 50%, #050e21 100%); z-index: -2; animation: floatBg 18s ease-in-out infinite alternate; will-change: transform; }
+
 .live-particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(2px 2px at 20% 30%, rgba(120, 195, 255, 0.85), transparent), radial-gradient(2.5px 2.5px at 75% 20%, rgba(56, 152, 255, 0.9), transparent), radial-gradient(1.5px 1.5px at 45% 65%, rgba(255, 255, 255, 0.8), transparent), radial-gradient(2px 2px at 85% 75%, rgba(120, 195, 255, 0.85), transparent), radial-gradient(2px 2px at 15% 80%, rgba(56, 152, 255, 0.75), transparent); background-size: 280px 280px; animation: driftParticles 25s linear infinite; }
 @keyframes floatBg { 0% { transform: scale(1.0) translate(0px, 0px); } 50% { transform: scale(1.06) translate(-8px, -10px); } 100% { transform: scale(1.03) translate(8px, -4px); } }
 @keyframes driftParticles { 0% { background-position: 0 0; opacity: 0.65; } 50% { opacity: 1; } 100% { background-position: 280px -280px; opacity: 0.65; } }
@@ -74,9 +75,36 @@
    </style>
 </head>
 <body>
-  <div class="live-bg"></div>
+   <div class="live-bg"></div>
   <div class="live-particles"></div>
-
+  <div class="ton-shapes">
+    <!-- Монета TON 1 (слева вверху) -->
+    <svg class="shape s1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#0098EA" fill-opacity="0.25" stroke="#38b6ff" stroke-width="4"/><path d="M30 36 H70 L50 72 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="36" x2="50" y2="72" stroke="#fff" stroke-width="5"/></svg>
+    <!-- Монета TON 2 (справа внизу) -->
+    <svg class="shape s2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#0098EA" fill-opacity="0.25" stroke="#38b6ff" stroke-width="4"/><path d="M30 36 H70 L50 72 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="36" x2="50" y2="72" stroke="#fff" stroke-width="5"/></svg>
+    <!-- Кристалл TON (центр-верх) -->
+    <svg class="shape s3" viewBox="0 0 100 100"><path d="M22 30 H78 L50 80 Z" fill="rgba(56,182,255,0.2)" stroke="#38b6ff" stroke-width="5" stroke-linejoin="round"/><line x1="50" y1="30" x2="50" y2="80" stroke="#38b6ff" stroke-width="5"/></svg>
+    <!-- Звезда 1 -->
+    <svg class="shape s4" viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.22)" stroke="#6bc5ff" stroke-width="4" stroke-linejoin="round"/></svg>
+    <!-- Звезда 2 -->
+    <svg class="shape s5" viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.18)" stroke="#6bc5ff" stroke-width="4" stroke-linejoin="round"/></svg>
+    <!-- Звезда 3 -->
+    <svg class="shape s6" viewBox="0 0 100 100"><polygon points="50,8 63,36 94,40 71,61 77,92 50,76 23,92 29,61 6,40 37,36" fill="rgba(56,182,255,0.2)" stroke="#6bc5ff" stroke-width="4" stroke-linejoin="round"/></svg>
+  </div>
+  <style>
+    .ton-shapes { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .shape { position: absolute; filter: drop-shadow(0 0 14px rgba(0, 152, 234, 0.65)); opacity: 0.7; }
+    .s1 { width: 95px; top: 8%; left: 6%; animation: levitate 9s ease-in-out infinite alternate; }
+    .s2 { width: 110px; bottom: 12%; right: 6%; animation: levitate 11s ease-in-out infinite alternate-reverse; }
+    .s3 { width: 55px; top: 18%; right: 22%; animation: levitate 7s ease-in-out infinite alternate; }
+    .s4 { width: 65px; top: 45%; left: 10%; animation: levitate 8s ease-in-out infinite alternate-reverse; }
+    .s5 { width: 50px; top: 10%; right: 8%; animation: levitate 10s ease-in-out infinite alternate; }
+    .s6 { width: 70px; bottom: 22%; left: 22%; animation: levitate 12s ease-in-out infinite alternate; }
+    @keyframes levitate {
+      0%   { transform: translateY(0px) rotate(-6deg) scale(1); }
+      100% { transform: translateY(-18px) rotate(8deg) scale(1.06); }
+    }
+  </style>
 
     <div id="tab-home" class="tab active">
         <div class="card card-hi"><div class="s-lbl">Личный кабинет</div><div style="display:flex;justify-content:space-between;align-items:center;"><div><div id="u-name" style="font-size:16px;font-weight:700;">Клиент KRAIMPAY</div><div style="font-size:12px;color:var(--mut);margin-top:4px;">Ваших сделок завершено: <strong id="u-deals" style="color:var(--gold);">0</strong></div></div><div style="font-size:28px;">🌑</div></div></div>
