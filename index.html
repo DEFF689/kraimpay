@@ -72,72 +72,81 @@
         .n-it { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mut); font-size: 10px; font-weight: 600; cursor: pointer; }
         .n-it.active { color: var(--gold); }
         .n-ic { font-size: 18px; }
-  /* Единый стиль TON Ice Blue (полупрозрачное стекло + неон) */
+ /* Спокойный, строгий и максимально читаемый стиль под фон TON */
 :root {
-  --bg: #050e21;
-  --card: rgba(8, 22, 52, 0.45);
-  --brd: rgba(86, 186, 255, 0.28);
-  --gold: #38b6ff;
-  --dim: rgba(0, 152, 234, 0.18);
-  --txt: #ffffff;
-  --mut: #8eb4e6;
-  --grn: #2ce69b;
-  --red: #ff5c77;
+  --bg: #071024;
+  --card: rgba(9, 19, 42, 0.72);
+  --brd: rgba(130, 175, 230, 0.18);
+  --gold: #4da3ff;
+  --dim: rgba(77, 163, 255, 0.14);
+  --txt: #f4f7fb;
+  --mut: #9ab0cc;
+  --grn: #2ecc71;
+  --red: #e74c3c;
 }
 
-/* Все карточки и плашки: тёмно-синее матовое стекло */
+/* Карточки и поля: плотное тёмное стекло, чтобы текст читался идеально */
 .card, .s-box, .l-btn, .st-pkg, .h-item, input, select, textarea,
 [class*="card"], [class*="box"], [class*="btn"], [class*="tab"], [class*="pkg"], [class*="inp"] {
-  background: rgba(8, 22, 52, 0.45) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(86, 186, 255, 0.28) !important;
-  box-shadow: 0 8px 24px rgba(0, 10, 30, 0.25) !important;
-}
-
-/* Главная верхняя карточка с лёгким бирюзовым переливом */
-.card-hi {
-  background: linear-gradient(135deg, rgba(0, 152, 234, 0.24) 0%, rgba(8, 22, 52, 0.55) 100%) !important;
-  border: 1px solid rgba(86, 186, 255, 0.48) !important;
-}
-
-/* Обычные (неактивные) кнопки и пакеты Stars */
-button, .btn, [role="button"], .st-pkg {
-  background: rgba(14, 38, 84, 0.45) !important;
+  background: rgba(9, 19, 42, 0.72) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(86, 186, 255, 0.32) !important;
-  color: #e6f2ff !important;
-  transition: all 0.2s ease !important;
+  border: 1px solid rgba(130, 175, 230, 0.18) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  color: #f4f7fb !important;
+}
+
+/* Главная верхняя карточка: чуть плотнее без ярких градиентов */
+.card-hi {
+  background: rgba(12, 26, 56, 0.78) !important;
+  border: 1px solid rgba(130, 175, 230, 0.26) !important;
+}
+
+/* Обычные (неактивные) кнопки и пакеты */
+button, .btn, [role="button"], .st-pkg {
+  background: rgba(16, 34, 72, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(130, 175, 230, 0.22) !important;
+  color: #dbe7f5 !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, transform 0.1s ease !important;
 }
 
 button:active, .btn:active, .l-btn:active {
   transform: scale(0.98) !important;
-  background: rgba(0, 152, 234, 0.35) !important;
+  background: rgba(45, 118, 210, 0.45) !important;
 }
 
-/* Активные вкладки, выбранные пакеты и главные кнопки действий */
+/* Активные вкладки и главные кнопки: спокойный синий цвет Telegram без свечения */
 button.active, .active[class*="btn"], .active[class*="tab"], .st-pkg.sel,
 button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold)"], [style*="background:var(--gold)"] {
-  background: linear-gradient(135deg, rgba(0, 152, 234, 0.42) 0%, rgba(56, 182, 255, 0.28) 100%) !important;
-  border: 1px solid #56baff !important;
+  background: rgba(38, 114, 214, 0.55) !important;
+  border: 1px solid rgba(98, 168, 255, 0.55) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 18px rgba(0, 152, 234, 0.45), inset 0 0 10px rgba(86, 186, 255, 0.25) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
 }
 
-/* Перекраска оставшихся жёлтых текстов в нежно-голубой и белый */
+/* Спокойный голубой цвет для акцентов и цифр без неонового свечения */
 .gold, [style*="color: var(--gold)"], [style*="color:var(--gold)"], .b-title span, .n-it.active {
-  color: #56baff !important;
-  text-shadow: 0 0 12px rgba(86, 186, 255, 0.4);
+  color: #6ab2ff !important;
+  text-shadow: none !important;
 }
 
-/* Прозрачная нижняя панель навигации */
-.b-nav {
-  background: rgba(5, 14, 33, 0.62) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-top: 1px solid rgba(86, 186, 255, 0.25) !important;
+/* Подписи и второстепенный текст: чёткие и контрастные */
+.s-lbl, [class*="lbl"], [class*="mut"] {
+  color: #9fb5d1 !important;
 }
+
+/* Нижняя панель навигации */
+.b-nav {
+  background: rgba(7, 15, 34, 0.85) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-top: 1px solid rgba(130, 175, 230, 0.16) !important;
+}
+
 
  </style>
 </head>
