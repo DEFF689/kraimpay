@@ -3,13 +3,45 @@ import asyncio
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
-from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, LabeledPrice, PreCheckoutQuery
+
 
 TOKEN = "9282147629:AAEMDHuuuPo2evTCdBekB0X985AFqJfRqR4"
 URL = "https://deff689.github.io/kraimpay/"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
+async def handle_create_invoice(request):
+    headers = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+    }
+    if request.method == "OPTIONS":
+        return web.Response(headers=headers)
+    try:
+        data = await request.json()
+        amount = int(data.get("amount", 100))
+        invoice_link = await bot.create_invoice_link(
+            title="Пополнение баланса KRAIMPAY",
+            description=f"Пополнение баланса на {amount} звёзд",
+            payload=f"stars_topup_{amount}",
+            provider_token="",
+            currency="XTR",
+            prices=[LabeledPrice(label="Telegram Stars", amount=amount)]
+        )
+        return web.json_response({"ok": True, "invoice_link": invoice_link}, headers=headers)
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, headers=headers)
+
+@dp.pre_checkout_query()
+async def on_pre_checkout(query: PreCheckoutQuery):
+    await bot.answer_pre_checkout_query(query.id, ok=True)
+
+@dp.message(F.successful_payment)
+async def on_successful_payment(message: Message):
+    stars = message.successful_payment.total_amount
+    await message.answer(f"✅ Баланс в KRAIMPAY успешно пополнен на {stars} ⭐!")
 
 @dp.message(CommandStart())
 async def cmd_start(message: Message):
@@ -68,6 +100,8 @@ async def handle_ping(request):
 async def main():
     app = web.Application()
     app.router.add_get('/', handle_ping)
+    app.router.add_route("*", "/api/stars-invoice", handle_create_invoice)
+
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.environ.get("PORT", 8080))
