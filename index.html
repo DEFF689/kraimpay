@@ -72,56 +72,73 @@
         .n-it { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mut); font-size: 10px; font-weight: 600; cursor: pointer; }
         .n-it.active { color: var(--gold); }
         .n-ic { font-size: 18px; }
-  /* Прозрачный стеклянный стиль для всех карточек, кнопок и меню */
+  /* Единый стиль TON Ice Blue (полупрозрачное стекло + неон) */
 :root {
-  --card: rgba(10, 22, 48, 0.42);
-  --brd: rgba(107, 197, 255, 0.25);
-  --dim: rgba(56, 182, 255, 0.16);
+  --bg: #050e21;
+  --card: rgba(8, 22, 52, 0.45);
+  --brd: rgba(86, 186, 255, 0.28);
+  --gold: #38b6ff;
+  --dim: rgba(0, 152, 234, 0.18);
+  --txt: #ffffff;
+  --mut: #8eb4e6;
+  --grn: #2ce69b;
+  --red: #ff5c77;
 }
 
+/* Все карточки и плашки: тёмно-синее матовое стекло */
 .card, .s-box, .l-btn, .st-pkg, .h-item, input, select, textarea,
 [class*="card"], [class*="box"], [class*="btn"], [class*="tab"], [class*="pkg"], [class*="inp"] {
-  background-color: rgba(10, 22, 48, 0.42) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border-color: rgba(107, 197, 255, 0.25) !important;
+  background: rgba(8, 22, 52, 0.45) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(86, 186, 255, 0.28) !important;
+  box-shadow: 0 8px 24px rgba(0, 10, 30, 0.25) !important;
 }
 
+/* Главная верхняя карточка с лёгким бирюзовым переливом */
 .card-hi {
-  background: linear-gradient(135deg, rgba(56, 182, 255, 0.18) 0%, rgba(10, 22, 48, 0.48) 100%) !important;
+  background: linear-gradient(135deg, rgba(0, 152, 234, 0.24) 0%, rgba(8, 22, 52, 0.55) 100%) !important;
+  border: 1px solid rgba(86, 186, 255, 0.48) !important;
 }
 
-/* Прозрачные кнопки с мягкой подсветкой при нажатии и активном состоянии */
-button, .btn, [role="button"], .st-pkg.sel {
-  background: rgba(56, 182, 255, 0.16) !important;
+/* Обычные (неактивные) кнопки и пакеты Stars */
+button, .btn, [role="button"], .st-pkg {
+  background: rgba(14, 38, 84, 0.45) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(107, 197, 255, 0.35) !important;
-  color: #ffffff !important;
-  transition: background 0.2s ease, transform 0.1s ease;
+  border: 1px solid rgba(86, 186, 255, 0.32) !important;
+  color: #e6f2ff !important;
+  transition: all 0.2s ease !important;
 }
 
 button:active, .btn:active, .l-btn:active {
-  background: rgba(56, 182, 255, 0.32) !important;
-  transform: scale(0.98);
+  transform: scale(0.98) !important;
+  background: rgba(0, 152, 234, 0.35) !important;
 }
 
-/* Активные вкладки переключателей (РФ/РБ, Продать/Купить, главные жёлтые кнопки) */
-button.active, .active[class*="btn"], .active[class*="tab"],
+/* Активные вкладки, выбранные пакеты и главные кнопки действий */
+button.active, .active[class*="btn"], .active[class*="tab"], .st-pkg.sel,
 button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold)"], [style*="background:var(--gold)"] {
-  background: rgba(245, 179, 36, 0.26) !important;
-  border: 1px solid rgba(245, 179, 36, 0.75) !important;
+  background: linear-gradient(135deg, rgba(0, 152, 234, 0.42) 0%, rgba(56, 182, 255, 0.28) 100%) !important;
+  border: 1px solid #56baff !important;
   color: #ffffff !important;
-  box-shadow: 0 0 16px rgba(245, 179, 36, 0.22) !important;
+  box-shadow: 0 0 18px rgba(0, 152, 234, 0.45), inset 0 0 10px rgba(86, 186, 255, 0.25) !important;
 }
 
-/* Прозрачное нижнее меню */
-.b-nav {
-  background: rgba(7, 16, 36, 0.55) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border-top: 1px solid rgba(107, 197, 255, 0.22) !important;
+/* Перекраска оставшихся жёлтых текстов в нежно-голубой и белый */
+.gold, [style*="color: var(--gold)"], [style*="color:var(--gold)"], .b-title span, .n-it.active {
+  color: #56baff !important;
+  text-shadow: 0 0 12px rgba(86, 186, 255, 0.4);
 }
+
+/* Прозрачная нижняя панель навигации */
+.b-nav {
+  background: rgba(5, 14, 33, 0.62) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-top: 1px solid rgba(86, 186, 255, 0.25) !important;
+}
+
  </style>
 </head>
 <body>
