@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>KRAIMPAY</title>
-       <script src="https://telegram.org"></script>
+       <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <style>
         :root { --bg: #0a0907; --card: #14120e; --brd: #2a2419; --gold: #f5b324; --dim: rgba(245,179,36,0.14); --txt: #f5f3ef; --mut: #8c8578; --grn: #2ecc71; --red: #e74c3c; }
@@ -759,5 +759,25 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
         function renderHist() { const l = document.getElementById('h-list'), h = getHist(); if (!h.length) { l.innerHTML = '<div style="text-align:center;color:var(--mut);padding:30px 0;">У вас пока нет активных или завершённых заявок</div>'; return; } l.innerHTML = h.map(i => `<div class="h-it"><div><div style="font-size:13px;font-weight:700;">${i.title}</div><div style="font-size:11px;color:var(--mut);">${i.sub}</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:var(--gold);">${i.sum}</div><div style="font-size:10px;color:var(--mut);">${i.date}</div></div></div>`).join(''); }
         function msg(t) { if (tg && tg.showAlert) tg.showAlert(t); else alert(t); }
     </script>
+<script>
+  (function() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.requestFullscreen === 'function') {
+        try {
+          tg.requestFullscreen();
+        } catch (e) {}
+      }
+      if (typeof tg.setHeaderColor === 'function') {
+        tg.setHeaderColor('#06132b');
+      }
+      if (typeof tg.setBackgroundColor === 'function') {
+        tg.setBackgroundColor('#06132b');
+      }
+    }
+  })();
+</script>
 </body>
 </html>
