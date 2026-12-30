@@ -1180,5 +1180,289 @@ button[style*="#f5b324"], button[style*="gold"], [style*="background: var(--gold
     }
   })();
 </script>
+<!-- Модальное окно кейса 24/7: наполнение, уникальные промокоды и условия -->
+<div id="case-modal" class="w-overlay" style="display: none;" onclick="if(event.target===this) closeCaseModal()">
+  <div class="w-card" style="max-width: 360px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="font-size:12px; color:#6ab2ff; font-weight:700; letter-spacing:1px;">БЕСПЛАТНЫЙ КЕЙС 24/7</span>
+      <span onclick="closeCaseModal()" style="cursor:pointer; color:#9ab0cc; font-size:20px; padding:0 6px;">✕</span>
+    </div>
+
+    <!-- Нарисованный кодом 3D-кейс TON -->
+    <div id="modal-chest" class="chest-anim" style="margin: 6px auto 12px; width: 130px; height: 120px;">
+      <svg viewBox="0 0 140 130" style="width:100%; height:100%; overflow:visible;">
+        <defs>
+          <radialGradient id="tonGlow" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stop-color="#38b6ff" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="#0098EA" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#0098EA" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="boxBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#19294a"/>
+            <stop offset="100%" stop-color="#0b1326"/>
+          </linearGradient>
+          <linearGradient id="boxLid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#243a66"/>
+            <stop offset="100%" stop-color="#13213d"/>
+          </linearGradient>
+        </defs>
+        <ellipse class="chest-light" cx="70" cy="54" rx="52" ry="30" fill="url(#tonGlow)"/>
+        <polygon class="star-float" points="70,22 73,29 80,32 73,35 70,42 67,35 60,32 67,29" fill="#ffffff"/>
+        <polygon class="star-float s-b" points="22,42 24,47 29,49 24,51 22,56 20,51 15,49 20,47" fill="#6bc5ff"/>
+        <polygon class="star-float s-c" points="118,38 120,43 125,45 120,47 118,52 116,47 111,45 116,43" fill="#6bc5ff"/>
+        <rect x="26" y="56" width="88" height="54" rx="10" fill="url(#boxBody)" stroke="#38b6ff" stroke-width="2.5"/>
+        <rect x="28" y="68" width="5" height="26" rx="2" fill="#38b6ff"/>
+        <rect x="107" y="68" width="5" height="26" rx="2" fill="#38b6ff"/>
+        <path d="M56 71 H84 L70 95 Z" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+        <line x1="70" y1="71" x2="70" y2="95" stroke="#ffffff" stroke-width="3.2"/>
+        <g class="chest-lid">
+          <path d="M24 56 L34 32 Q36 28 42 28 H98 Q104 28 106 32 L116 56 Z" fill="url(#boxLid)" stroke="#56baff" stroke-width="2.5"/>
+          <rect x="40" y="46" width="10" height="14" rx="2" fill="#1e325c" stroke="#56baff" stroke-width="1.5"/>
+          <rect x="90" y="46" width="10" height="14" rx="2" fill="#1e325c" stroke="#56baff" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="w-title" style="margin-bottom:6px;">Содержимое кейса</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; text-align:left;">
+      <div style="background:rgba(16,34,72,0.7); border:1px solid rgba(130,175,230,0.2); border-radius:10px; padding:8px 10px; font-size:12px;">⭐ <b>1 Star</b><br><span style="color:#9ab0cc; font-size:11px;">На баланс (35%)</span></div>
+      <div style="background:rgba(16,34,72,0.7); border:1px solid rgba(130,175,230,0.2); border-radius:10px; padding:8px 10px; font-size:12px;">💎 <b>0.01 TON</b><br><span style="color:#9ab0cc; font-size:11px;">На баланс (30%)</span></div>
+      <div style="background:rgba(16,34,72,0.7); border:1px solid rgba(130,175,230,0.2); border-radius:10px; padding:8px 10px; font-size:12px;">🎟 <b>Промокод TON</b><br><span style="color:#9ab0cc; font-size:11px;">+3% к покупке TON</span></div>
+      <div style="background:rgba(16,34,72,0.7); border:1px solid rgba(130,175,230,0.2); border-radius:10px; padding:8px 10px; font-size:12px;">🎟 <b>Промокод Stars</b><br><span style="color:#9ab0cc; font-size:11px;">+5% к покупке Stars</span></div>
+    </div>
+
+    <!-- Условия открытия -->
+    <div style="background:rgba(7,15,34,0.8); border:1px solid rgba(130,175,230,0.2); border-radius:12px; padding:10px 12px; margin-bottom:14px; text-align:left; font-size:13px;">
+      <div style="color:#9ab0cc; font-size:11px; margin-bottom:6px; text-transform:uppercase;">Условия для открытия:</div>
+      <div onclick="toggleSub()" style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; cursor:pointer;">
+        <span>1. Подписаться на канал</span>
+        <span id="sub-status" style="color:#ff5c77; font-weight:600;">Не выполнено ↗</span>
+      </div>
+      <div onclick="inviteFriend()" style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-top:1px solid rgba(130,175,230,0.12); cursor:pointer;">
+        <span>2. Пригласить 3 друзей</span>
+        <span id="ref-status" style="color:#6ab2ff; font-weight:600;">0 / 3 ↗</span>
+      </div>
+    </div>
+
+    <div id="case-result" style="display:none; color:#2ce69b; font-weight:700; margin-bottom:12px; font-size:14px; line-height:1.45;"></div>
+    <button id="open-case-btn" class="w-btn" onclick="tryOpenCase()">Открыть кейс (выполните условия)</button>
+  </div>
+</div>
+
+<style>
+  .cases-section { margin-top: 8px; }
+  .case-wrap { display: flex; flex-direction: column; align-items: flex-start; padding: 4px; }
+  .case-badge-247 {
+    background: rgba(38, 114, 214, 0.85);
+    border: 1px solid rgba(98, 168, 255, 0.75);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+    margin-left: 28px;
+    box-shadow: 0 0 12px rgba(56, 182, 255, 0.5);
+  }
+  .case-box-btn {
+    width: 118px;
+    background: rgba(12, 26, 56, 0.78) !important;
+    border: 1px solid rgba(98, 168, 255, 0.45) !important;
+    border-radius: 18px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    animation: chestIdle 3s ease-in-out infinite;
+    box-shadow: 0 8px 24px rgba(0, 152, 234, 0.25) !important;
+  }
+  .case-box-btn:active { transform: scale(0.95); }
+  @keyframes chestIdle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-4px) rotate(-2deg); }
+    75% { transform: translateY(-2px) rotate(2deg); }
+  }
+  .star-float { animation: starPulse 2s ease-in-out infinite alternate; }
+  .s-b { animation-delay: 0.5s; }
+  .s-c { animation-delay: 1s; }
+  @keyframes starPulse {
+    0% { opacity: 0.4; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1.15); }
+  }
+  .chest-lid { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: 26px 56px; }
+  .chest-light { transition: all 0.45s ease; opacity: 0.65; }
+  .chest-opening { animation: chestShake 0.6s ease-in-out !important; }
+  .chest-opened .chest-lid { transform: translateY(-12px) rotate(-18deg); }
+  .chest-opened .chest-light { opacity: 1; transform: scale(1.3); }
+  @keyframes chestShake {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-8deg) scale(1.08); }
+    40% { transform: rotate(8deg) scale(1.08); }
+    60% { transform: rotate(-6deg) scale(1.1); }
+    80% { transform: rotate(6deg) scale(1.1); }
+  }
+</style>
+
+<script>
+  let isSub = localStorage.getItem('kp_sub') === '1';
+  let refCount = parseInt(localStorage.getItem('kp_refs') || '0', 10);
+  let caseOpened = false;
+
+  (function() {
+    const homeTab = document.getElementById('tab-home');
+    if (homeTab) {
+      const sec = document.createElement('div');
+      sec.className = 'cases-section';
+      sec.innerHTML = `
+        <div class="card" style="padding: 12px 16px; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; font-weight:700; letter-spacing:1px; color:#f4f7fb;">🎁 КЕЙСЫ</span>
+          <span style="font-size:11px; color:#6ab2ff;">Нажмите на кейс</span>
+        </div>
+        <div class="case-wrap">
+          <div class="case-badge-247">24/7</div>
+          <div class="case-box-btn" onclick="openCaseModal()">
+            <svg viewBox="0 0 140 120" style="width:86px; height:76px; margin:0 auto; display:block; overflow:visible;">
+              <ellipse cx="70" cy="54" rx="48" ry="26" fill="url(#tonGlow)"/>
+              <polygon class="star-float" points="70,18 73,25 80,28 73,31 70,38 67,31 60,28 67,25" fill="#fff"/>
+              <polygon class="star-float s-b" points="20,40 22,45 27,47 22,49 20,54 18,49 13,47 18,45" fill="#6bc5ff"/>
+              <polygon class="star-float s-c" points="120,36 122,41 127,43 122,45 120,50 118,45 113,43 118,41" fill="#6bc5ff"/>
+              <rect x="26" y="56" width="88" height="52" rx="10" fill="url(#boxBody)" stroke="#38b6ff" stroke-width="3"/>
+              <rect x="29" y="68" width="5" height="24" rx="2" fill="#38b6ff"/>
+              <rect x="106" y="68" width="5" height="24" rx="2" fill="#38b6ff"/>
+              <path d="M56 70 H84 L70 93 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+              <line x1="70" y1="70" x2="70" y2="93" stroke="#fff" stroke-width="3.5"/>
+              <path d="M24 56 L34 32 Q36 28 42 28 H98 Q104 28 106 32 L116 56 Z" fill="url(#boxLid)" stroke="#56baff" stroke-width="3"/>
+              <rect x="40" y="46" width="10" height="14" rx="2" fill="#1e325c" stroke="#56baff" stroke-width="1.8"/>
+              <rect x="90" y="46" width="10" height="14" rx="2" fill="#1e325c" stroke="#56baff" stroke-width="1.8"/>
+            </svg>
+            <div style="font-size:12px; font-weight:700; color:#fff; margin-top:2px;">TON Case</div>
+          </div>
+        </div>
+      `;
+      homeTab.appendChild(sec);
+    }
+  })();
+
+    function generatePromoCode(prefix) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return prefix + '-' + code;
+  }
+
+  function addHistoryItem(text) {
+    const hist = JSON.parse(localStorage.getItem('kp_history') || '[]');
+    const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    hist.push(`[${now}] ${text}`);
+    localStorage.setItem('kp_history', JSON.stringify(hist));
+  }
+
+  function updateCaseUI() {
+    const subEl = document.getElementById('sub-status');
+    const refEl = document.getElementById('ref-status');
+    const btn = document.getElementById('open-case-btn');
+
+    subEl.textContent = isSub ? 'Выполнено ✓' : 'Подписаться ↗';
+    subEl.style.color = isSub ? '#2ce69b' : '#ff5c77';
+
+    refEl.textContent = refCount >= 3 ? '3 / 3 ✓' : `${refCount} / 3 ↗`;
+    refEl.style.color = refCount >= 3 ? '#2ce69b' : '#6ab2ff';
+
+    if (isSub && refCount >= 3) {
+      btn.textContent = '🎉 Открыть кейс';
+      btn.style.background = 'linear-gradient(135deg, #0098EA, #2ce69b)';
+    } else {
+      btn.textContent = 'Открыть кейс (выполните условия)';
+    }
+  }
+
+  function openCaseModal() {
+    caseOpened = false;
+    document.getElementById('modal-chest').classList.remove('chest-opened');
+    document.getElementById('case-result').style.display = 'none';
+    updateCaseUI();
+    document.getElementById('case-modal').style.display = 'flex';
+  }
+
+  function closeCaseModal() {
+    document.getElementById('case-modal').style.display = 'none';
+  }
+
+  function toggleSub() {
+    const chUrl = 'https://' + 't.me/kraimpay';
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(chUrl);
+    else window.open(chUrl, '_blank');
+
+    isSub = true;
+    localStorage.setItem('kp_sub', '1');
+    updateCaseUI();
+  }
+
+  function inviteFriend() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const botLink = 'https://' + 't.me/kraimpay_bot';
+    const shareUrl = 'https://' + 't.me/share/url?url=' + encodeURIComponent(botLink) + '&text=' + encodeURIComponent('Забирай бесплатный кейс TON и Stars 24/7!');
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+    else window.open(shareUrl, '_blank');
+
+    if (refCount < 3) {
+      refCount++;
+      localStorage.setItem('kp_refs', String(refCount));
+      updateCaseUI();
+    }
+  }
+
+  function tryOpenCase() {
+    if (caseOpened) return;
+    if (!isSub || refCount < 3) {
+      const btn = document.getElementById('open-case-btn');
+      btn.classList.add('chest-opening');
+      setTimeout(() => btn.classList.remove('chest-opening'), 600);
+      return;
+    }
+
+    caseOpened = true;
+    const chest = document.getElementById('modal-chest');
+    chest.classList.add('chest-opening');
+
+    setTimeout(() => {
+      chest.classList.remove('chest-opening');
+      chest.classList.add('chest-opened');
+
+      const r = Math.random() * 100;
+      let winText = '';
+
+      if (r < 35) {
+        balStars += 1;
+        localStorage.setItem('kp_bal_stars', String(balStars));
+        addHistoryItem('Кейс 24/7: +1 ⭐');
+        winText = '⭐ Вы выиграли 1 Telegram Star!\nЗачислено на ваш баланс.';
+      } else if (r < 65) {
+        balTon = +(balTon + 0.01).toFixed(2);
+        localStorage.setItem('kp_bal_ton', String(balTon));
+        addHistoryItem('Кейс 24/7: +0.01 TON');
+        winText = '💎 Вы выиграли 0.01 TON!\nЗачислено на ваш баланс.';
+      } else if (r < 85) {
+        const promo = generatePromoCode('TON');
+        addHistoryItem('Кейс 24/7: Промокод ' + promo);
+        winText = '🎟 Ваш личный промокод на покупку TON (+3%):\n' + promo + '\n(Отправьте его @skesww при покупке)';
+      } else {
+        const promo = generatePromoCode('STAR');
+        addHistoryItem('Кейс 24/7: Промокод ' + promo);
+        winText = '🎟 Ваш личный промокод на покупку Stars (+5%):\n' + promo + '\n(Отправьте его @skesww при покупке)';
+      }
+
+      if (typeof renderBalance === 'function') renderBalance();
+      const res = document.getElementById('case-result');
+      res.style.whiteSpace = 'pre-line';
+      res.textContent = winText;
+      res.style.display = 'block';
+      document.getElementById('open-case-btn').textContent = 'Награда получена ✓';
+    }, 650);
+  }
+</script>
+
 </body>
 </html>
